@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Tax Invoice – {{ order.invoice_number }}{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">GST Tax Invoice</div><div class="page-sub">{{ order.invoice_number }}</div></div>
+ <div class="d-flex gap-2">
+ <button onclick="window.print()" class="btn btn-sm btn-primary">Print Invoice</button>
+ <a href="{{ url_for('orders.list_orders') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+ </div>
+</div>
+
+<!-- Printable Invoice -->
+<div class="card" id="invoicePrint">
+ <div class="card-body p-4">
+
+ <!-- Header -->
+ <div class="d-flex justify-content-between align-items-start mb-4">
+ <div>
+ <div style="font-size:22px;font-weight:900;color:var(--brand)">{{ company.company_name if company else 'ShopNest Pvt Ltd' }}</div>
+ <div style="font-size:12px;color:var(--txt-2)">{{ company.address if company else '' }}</div>
+ <div style="font-size:12px;color:var(--txt-2)">{{ company.phone if company else '' }} | {{ company.email if company else '' }}</div>
+ <div style="font-size:12px;margin-top:4px"><strong>GSTIN:</strong> {{ company.gstin if company else '—' }}</div>
+ <div style="font-size:12px"><strong>State:</strong> {{ company.state_name if company else 'Tamil Nadu' }} ({{ company.state_code if company else '33' }})</div>
+ </div>
+ <div style="text-align:right">
+ <div style="font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:var(--txt-3)">Tax Invoice</div>
+ <div style="font-size:13px;margin-top:6px"><strong>Invoice No:</strong> {{ order.invoice_number or 'N/A' }}</div>
+ <div style="font-size:13px"><strong>Date:</strong> {{ order.order_date[:10] if order.order_date else '' }}</div>
+ <div style="font-size:13px"><strong>Order ID:</strong> #{{ order.id }}</div>
+ </div>
+ </div>
+
+ <hr>
+
+ <!-- Bill To -->
+ <div class="row mb-4">
+ <div class="col-sm-6">
+ <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--txt-3);letter-spacing:1px;margin-bottom:6px">Bill To:</div>
+ <div style="font-weight:700">{{ order.full_name }}</div>
+ <div style="font-size:13px;color:var(--txt-2)">{{ order.delivery_address or '' }}</div>
+ <div style="font-size:12px;color:var(--txt-3)">{{ order.email or '' }}</div>
+ </div>
+ <div class="col-sm-6" style="text-align:right">
+ <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--txt-3);letter-spacing:1px;margin-bottom:6px">Tax Info:</div>
+ <div style="font-size:13px">
+ {% if gst.is_interstate %}
+ <span class="badge bg-warning text-dark">Inter-State Transaction</span>
+ {% else %}
+ <span class="badge bg-success">Intra-State Transaction</span>
+ {% endif %}
+ </div>
+ <div style="font-size:12px;color:var(--txt-3);margin-top:4px">GST Rate: {{ gst_rate }}%</div>
+ </div>
+ </div>
+
+ <!-- Items Table -->
+ <table class="table table-bordered mb-4" style="font-size:13px">
+ <thead style="background:var(--body-bg)">
+ <tr>
+ <th>#</th>
+ <th>Description</th>
+ <th>HSN Code</th>
+ <th>Qty</th>
+ <th>Unit Price</th>
+ <th>Taxable Amount</th>
+ {% if gst.is_interstate %}
+ <th>IGST ({{ gst_rate }}%)</th>
+ {% else %}
+ <th>CGST ({{ gst_rate/2 }}%)</th>
+ <th>SGST ({{ gst_rate/2 }}%)</th>
+ {% endif %}
+ <th>Total</th>
+ </tr>
+ </thead>
+ <tbody>
+ <tr>
+ <td>1</td>
+ <td style="font-weight:700">{{ order.product_name }}</td>
+ <td><code>{{ order.hsn_code or 'N/A' }}</code></td>
+ <td>{{ order.quantity }}</td>
+ <td>₹{{ "%.2f"|format(order.unit_price or 0) }}</td>
+ <td>₹{{ "%.2f"|format(order.total_amount or 0) }}</td>
+ {% if gst.is_interstate %}
+ <td>₹{{ "%.2f"|format(gst.igst) }}</td>
+ {% else %}
+ <td>₹{{ "%.2f"|format(gst.cgst) }}</td>
+ <td>₹{{ "%.2f"|format(gst.sgst) }}</td>
+ {% endif %}
+ <td style="font-weight:700">₹{{ "%.2f"|format((order.total_amount or 0) + gst.total_tax) }}</td>
+ </tr>
+ </tbody>
+ <tfoot style="background:var(--body-bg)">
+ <tr>
+ <td colspan="5" class="text-end fw-semibold">Taxable Amount:</td>
+ <td colspan="{% if gst.is_interstate %}2{% else %}3{% endif %}" class="fw-semibold">₹{{ "%.2f"|format(order.total_amount or 0) }}</td>
+ <td class="fw-bold">₹{{ "%.2f"|format(order.total_amount or 0) }}</td>
+ </tr>
+ {% if gst.is_interstate %}
+ <tr><td colspan="5" class="text-end">IGST ({{ gst_rate }}%):</td><td colspan="2">₹{{ "%.2f"|format(gst.igst) }}</td><td>₹{{ "%.2f"|format(gst.igst) }}</td></tr>
+ {% else %}
+ <tr><td colspan="5" class="text-end">CGST ({{ gst_rate/2 }}%):</td><td colspan="3">₹{{ "%.2f"|format(gst.cgst) }}</td></tr>
+ <tr><td colspan="5" class="text-end">SGST ({{ gst_rate/2 }}%):</td><td colspan="3">₹{{ "%.2f"|format(gst.sgst) }}</td></tr>
+ {% endif %}
+ <tr style="background:linear-gradient(135deg,var(--brand),#e05020);color:white">
+ <td colspan="{{ '7' if gst.is_interstate else '8' }}" class="text-end fw-bold" style="font-size:15px">Grand Total:</td>
+ <td class="fw-bold" style="font-size:15px">₹{{ "%.2f"|format((order.total_amount or 0) + gst.total_tax) }}</td>
+ </tr>
+ </tfoot>
+ </table>
+
+ <!-- Tax Summary Box -->
+ <div class="row mb-4">
+ <div class="col-md-5">
+ <div style="background:var(--body-bg);border-radius:8px;padding:14px;border:1px solid var(--border)">
+ <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--txt-3);letter-spacing:1px;margin-bottom:10px">Tax Summary</div>
+ <div class="d-flex justify-content-between mb-1" style="font-size:13px"><span>Taxable Value</span><span>₹{{ "%.2f"|format(order.total_amount or 0) }}</span></div>
+ {% if gst.is_interstate %}
+ <div class="d-flex justify-content-between mb-1" style="font-size:13px"><span>IGST @ {{ gst_rate }}%</span><span>₹{{ "%.2f"|format(gst.igst) }}</span></div>
+ {% else %}
+ <div class="d-flex justify-content-between mb-1" style="font-size:13px"><span>CGST @ {{ gst_rate/2 }}%</span><span>₹{{ "%.2f"|format(gst.cgst) }}</span></div>
+ <div class="d-flex justify-content-between mb-1" style="font-size:13px"><span>SGST @ {{ gst_rate/2 }}%</span><span>₹{{ "%.2f"|format(gst.sgst) }}</span></div>
+ {% endif %}
+ <hr style="margin:8px 0">
+ <div class="d-flex justify-content-between" style="font-size:14px;font-weight:800"><span>Grand Total</span><span style="color:var(--brand)">₹{{ "%.2f"|format((order.total_amount or 0) + gst.total_tax) }}</span></div>
+ </div>
+ </div>
+ <div class="col-md-7 text-end d-flex flex-column justify-content-end">
+ <div style="font-size:12px;color:var(--txt-3);margin-bottom:40px">This is a computer-generated invoice and does not require a signature.</div>
+ <div style="font-size:12px;color:var(--txt-3)">For {{ company.company_name if company else 'ShopNest Pvt Ltd' }}</div>
+ <div style="font-size:13px;font-weight:700;margin-top:4px">Authorised Signatory</div>
+ </div>
+ </div>
+
+ </div>
+</div>
+
+<style>
+@media print {
+ .page-header, .sidebar, .topbar, .btn { display: none !important; }
+ #invoicePrint { box-shadow: none; border: none; }
+ body { background: white; }
+}
+</style>
+{% endblock %}

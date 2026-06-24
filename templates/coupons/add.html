@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Add Coupon – Mini ERP{% endblock %}
+{% block page_title %}Create Coupon{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6">
+<div class="card">
+ <div class="card-header py-3 px-4">New Discount Coupon</div>
+ <div class="card-body p-4">
+ <form method="POST">
+ <div class="row g-3">
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Coupon Code *</label>
+ <input type="text" name="code" class="form-control text-uppercase" placeholder="e.g. SAVE20" required>
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Discount Type</label>
+ <select name="discount_type" class="form-select" id="discountType">
+ <option value="Percentage">Percentage (%)</option>
+ <option value="Fixed">Fixed Amount ($)</option>
+ </select>
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Discount Value *</label>
+ <div class="input-group">
+ <span class="input-group-text" id="discSymbol">%</span>
+ <input type="number" name="discount_value" class="form-control" step="0.01" min="0.01" required>
+ </div>
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Minimum Order ($)</label>
+ <input type="number" name="min_order_amount" class="form-control" step="0.01" min="0" value="0">
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Max Uses</label>
+ <input type="number" name="max_uses" class="form-control" min="1" value="100">
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Valid From</label>
+ <input type="date" name="valid_from" class="form-control">
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Valid Until</label>
+ <input type="date" name="valid_until" class="form-control">
+ </div>
+ <div class="col-12">
+ <label class="form-label fw-semibold">Description</label>
+ <input type="text" name="description" class="form-control" placeholder="e.g. 20% off on all electronics">
+ </div>
+ </div>
+ <div class="d-flex gap-2 mt-4">
+ <button type="submit" class="btn btn-primary flex-fill">Create Coupon</button>
+ <a href="{{ url_for('coupons.list_coupons') }}" class="btn btn-outline-secondary flex-fill">Cancel</a>
+ </div>
+ </form>
+ </div>
+</div>
+</div></div>
+<script>
+document.getElementById('discountType').addEventListener('change', function() {
+ document.getElementById('discSymbol').textContent = this.value === 'Percentage' ? '%' : '$';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Create Shipment – Mini ERP{% endblock %}
+{% block page_title %}Create Shipment{% endblock %}
+{% block content %}
+<div class="row g-3">
+ <div class="col-md-4">
+ <div class="card">
+ <div class="card-header py-3 px-4">Order Details</div>
+ <div class="card-body">
+ <div class="mb-2"><span class="text-muted small">Order ID</span><div class="fw-semibold">#{{ order.id }}</div></div>
+ <div class="mb-2"><span class="text-muted small">Product</span><div class="fw-semibold">{{ order.product_name }}</div></div>
+ <div class="mb-2"><span class="text-muted small">Quantity</span><div class="fw-semibold">{{ order.quantity }}</div></div>
+ <div class="mb-2"><span class="text-muted small">Customer</span><div class="fw-semibold">{{ order.customer_name }}</div></div>
+ <div class="mb-2"><span class="text-muted small">Total</span><div class="fw-semibold text-success">${{ "%.2f"|format(order.total_amount) }}</div></div>
+ </div>
+ </div>
+ </div>
+ <div class="col-md-8">
+ <div class="card">
+ <div class="card-header py-3 px-4">Shipment Details</div>
+ <div class="card-body p-4">
+ <form method="POST">
+ <div class="row g-3">
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Assign Courier</label>
+ <select name="delivery_person_id" class="form-select">
+ <option value="">Not assigned yet</option>
+ {% for p in persons %}
+ <option value="{{ p.id }}">{{ p.full_name }} – {{ p.vehicle_type }} – {{ p.zone or 'All Zones' }}</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Carrier</label>
+ <select name="carrier" class="form-select">
+ <option value="Internal">Internal / Own Fleet</option>
+ <option value="FedEx">FedEx</option>
+ <option value="DHL">DHL</option>
+ <option value="DTDC">DTDC</option>
+ <option value="BlueDart">BlueDart</option>
+ <option value="India Post">India Post</option>
+ </select>
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Estimated Delivery</label>
+ <input type="date" name="estimated_delivery" class="form-control">
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Shipping Cost ($)</label>
+ <input type="number" name="shipping_cost" class="form-control" step="0.01" min="0" value="0">
+ </div>
+ <div class="col-12">
+ <label class="form-label fw-semibold">Delivery Address *</label>
+ <textarea name="delivery_address" class="form-control" rows="2" placeholder="Full delivery address for the courier" required></textarea>
+ </div>
+ <div class="col-12">
+ <label class="form-label fw-semibold">Notes for Courier</label>
+ <textarea name="notes" class="form-control" rows="2" placeholder="Any special delivery instructions…"></textarea>
+ </div>
+ </div>
+ <div class="d-flex gap-2 mt-4">
+ <button type="submit" class="btn btn-primary flex-fill">Create Shipment</button>
+ <a href="{{ url_for('orders.list_orders') }}" class="btn btn-outline-secondary flex-fill">Cancel</a>
+ </div>
+ </form>
+ </div>
+ </div>
+ </div>
+</div>
+{% endblock %}

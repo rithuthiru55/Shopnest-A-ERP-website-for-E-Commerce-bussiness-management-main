@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}User Management – ShopNest ERP{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">User Management</div><div class="page-sub">Manage system users and access levels</div></div>
+ <div class="d-flex gap-2">
+ <div class="search-wrap"><input type="text" id="tableSearch" class="search-input" placeholder="Search users…"></div>
+ <a href="{{ url_for('users.add_user') }}" class="btn btn-primary btn-sm">Add User</a>
+ </div>
+</div>
+<div class="card">
+ <div class="card-body p-0">
+ {% if users %}
+ <div class="table-responsive">
+ <table class="table mb-0">
+ <thead><tr><th>User</th><th>Username</th><th>Role</th><th>Created</th><th>Actions</th></tr></thead>
+ <tbody>
+ {% for u in users %}
+ <tr>
+ <td>
+ <div class="d-flex align-items-center gap-2">
+ <div class="av" style="background:linear-gradient(135deg,#2563EB,#7C3AED)">{{ u.full_name[:1]|upper if u.full_name else '?' }}</div>
+ <div>
+ <div style="font-weight:600">{{ u.full_name or '—' }}</div>
+ <div style="font-size:11.5px;color:var(--txt-3)">{{ u.email or '—' }}</div>
+ </div>
+ </div>
+ </td>
+ <td style="font-size:13px"><span class="mono">{{ u.username }}</span></td>
+ <td>
+ <span class="badge {% if u.role=='Admin' %}st-cancelled{% elif u.role=='Employee' %}st-pending{% else %}st-shipped{% endif %}">
+ {{ u.role }}
+ </span>
+ </td>
+ <td style="font-size:12px;color:var(--txt-3)">{{ u.created_at[:10] if u.created_at else '—' }}</td>
+ <td>
+ <div class="d-flex gap-1">
+ <a href="{{ url_for('users.edit_user', id=u.id) }}" class="act act-edit" title="Edit"></a>
+ {% if session.role == 'Admin' and u.id != session.user_id %}
+ <form method="POST" action="{{ url_for('users.delete_user', id=u.id) }}" class="d-inline" onsubmit="return confirm('Delete user?')">
+ <button class="act act-del" title="Delete"></button>
+ </form>
+ {% endif %}
+ </div>
+ </td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ {% else %}
+ <div class="empty-st"><div class="empty-ico"></div><div class="empty-title">No users found</div></div>
+ {% endif %}
+ </div>
+</div>
+{% endblock %}

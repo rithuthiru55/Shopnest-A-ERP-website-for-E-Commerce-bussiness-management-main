@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Add Product – ShopNest ERP{% endblock %}
+{% block page_title %}Add Product{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">Add New Product</div><div class="page-sub">Add a product to your catalogue</div></div>
+ <a href="{{ url_for('inventory.list_inventory') }}" class="btn btn-sm btn-outline-secondary">Back to Products</a>
+</div>
+<div class="card" style="max-width:700px">
+ <div class="card-body">
+ <form method="POST">
+ <div class="row g-3">
+ <div class="col-sm-6">
+ <label class="form-label">Product Name *</label>
+ <input type="text" name="product_name" class="form-control" placeholder="e.g. Wireless Headphones" required>
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">SKU</label>
+ <input type="text" name="sku" class="form-control" placeholder="e.g. WH-001">
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Category</label>
+ <input type="text" name="category" class="form-control" placeholder="e.g. Electronics">
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Supplier</label>
+ <input type="text" name="supplier" class="form-control" placeholder="Supplier name">
+ </div>
+ <div class="col-sm-4">
+ <label class="form-label">Price ($) *</label>
+ <input type="number" name="price" step="0.01" min="0" class="form-control" placeholder="0.00" required>
+ </div>
+ <div class="col-sm-4">
+ <label class="form-label">Stock Quantity *</label>
+ <input type="number" name="quantity" min="0" class="form-control" placeholder="0" required>
+ </div>
+ <div class="col-sm-4">
+ <label class="form-label">Reorder Level</label>
+ <input type="number" name="reorder_level" min="0" class="form-control" placeholder="10">
+ </div>
+ <div class="col-12">
+ <label class="form-label">Description</label>
+ <textarea name="description" class="form-control" rows="3" placeholder="Product description…"></textarea>
+ </div>
+ <div class="col-12 d-flex gap-2">
+ <button type="submit" class="btn btn-primary">Add Product</button>
+ <a href="{{ url_for('inventory.list_inventory') }}" class="btn btn-outline-secondary">Cancel</a>
+ </div>
+ </div>
+ </form>
+ </div>
+</div>
+{% endblock %}

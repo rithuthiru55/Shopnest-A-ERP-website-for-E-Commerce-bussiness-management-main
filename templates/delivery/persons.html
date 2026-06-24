@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Couriers – ShopNest ERP{% endblock %}
+{% block page_title %}Couriers{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">Delivery Team</div><div class="page-sub">Manage couriers and delivery personnel</div></div>
+ <div class="d-flex gap-2">
+ <div class="search-wrap"><input type="text" id="tableSearch" class="search-input" placeholder="Search couriers…"></div>
+ {% if session.role == 'Admin' %}
+ <a href="{{ url_for('delivery.add_delivery_person') }}" class="btn btn-primary btn-sm">Add Courier</a>
+ {% endif %}
+ </div>
+</div>
+
+<div class="row g-3 mb-3">
+ <div class="col-6 col-md-3">
+ <div class="kpi kpi-cyan">
+ 
+ <div><div class="kpi-label">Total Couriers</div><div class="kpi-value">{{ persons|length }}</div></div>
+ </div>
+ </div>
+ <div class="col-6 col-md-3">
+ <div class="kpi kpi-green">
+ 
+ <div><div class="kpi-label">Available Now</div><div class="kpi-value">{{ persons|selectattr('is_available')|list|length }}</div></div>
+ </div>
+ </div>
+ <div class="col-6 col-md-3">
+ <div class="kpi kpi-orange">
+ 
+ <div><div class="kpi-label">On Delivery</div><div class="kpi-value">{{ persons|rejectattr('is_available')|list|length }}</div></div>
+ </div>
+ </div>
+ <div class="col-6 col-md-3">
+ <div class="kpi kpi-purple">
+ 
+ <div><div class="kpi-label">Total Deliveries</div><div class="kpi-value">{{ persons|sum(attribute='total_deliveries') }}</div></div>
+ </div>
+ </div>
+</div>
+
+<div class="card">
+ <div class="card-body p-0">
+ {% if persons %}
+ <div class="table-responsive">
+ <table class="table mb-0">
+ <thead><tr><th>Courier</th><th>Phone</th><th>Vehicle</th><th>Zone</th><th>Rating</th><th>Total Delivered</th><th>Status</th>{% if session.role == 'Admin' %}<th>Actions</th>{% endif %}</tr></thead>
+ <tbody>
+ {% for p in persons %}
+ <tr>
+ <td>
+ <div class="d-flex align-items-center gap-2">
+ <div class="av" style="background:linear-gradient(135deg,#0891b2,#0e7490)">{{ (p.full_name or 'C')[:1]|upper }}</div>
+ <div>
+ <div style="font-weight:600">{{ p.full_name }}</div>
+ <div style="font-size:11.5px;color:var(--txt-3)">{{ p.email or '—' }}</div>
+ </div>
+ </div>
+ </td>
+ <td style="font-size:13px">{{ p.phone or '—' }}</td>
+ <td>
+ <div style="font-size:13px;font-weight:500">{{ p.vehicle_type or '—' }}</div>
+ <div style="font-size:11px;color:var(--txt-3)">{{ p.vehicle_number or '' }}</div>
+ </td>
+ <td><span class="badge st-shipped">{{ p.zone or 'All' }}</span></td>
+ <td>
+ <span style="font-weight:700;color:#F59E0B">★ {{ "%.1f"|format(p.rating or 0) }}</span>
+ </td>
+ <td style="font-weight:600">{{ p.total_deliveries or 0 }}</td>
+ <td>
+ <span class="badge {% if p.is_available %}st-instock{% else %}st-pending{% endif %}">
+ {% if p.is_available %}Available{% else %}On Delivery{% endif %}
+ </span>
+ </td>
+ {% if session.role == 'Admin' %}
+ <td>
+ <div class="d-flex gap-1">
+ <a href="{{ url_for('delivery.edit_delivery_person', id=p.id) }}" class="act act-edit" title="Edit"></a>
+ <form method="POST" action="{{ url_for('delivery.toggle_delivery_person', id=p.id) }}" class="d-inline">
+ <button class="act {% if p.is_available %}act-del{% else %}act-ok{% endif %}" title="Toggle availability">
+ 
+ </button>
+ </form>
+ </div>
+ </td>
+ {% endif %}
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ {% else %}
+ <div class="empty-st">
+ <div class="empty-ico"></div>
+ <div class="empty-title">No couriers yet</div>
+ {% if session.role == 'Admin' %}
+ <div class="empty-desc"><a href="{{ url_for('delivery.add_delivery_person') }}">Add your first courier →</a></div>
+ {% endif %}
+ </div>
+ {% endif %}
+ </div>
+</div>
+{% endblock %}

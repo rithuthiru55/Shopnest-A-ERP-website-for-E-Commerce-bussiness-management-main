@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Add User – ShopNest ERP{% endblock %}
+{% block page_title %}Add User{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">Add New User</div><div class="page-sub">Create a system user account</div></div>
+ <a href="{{ url_for('users.list_users') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+</div>
+<div class="card" style="max-width:540px">
+ <div class="card-body">
+ <form method="POST">
+ <div class="row g-3">
+ <div class="col-sm-6">
+ <label class="form-label">Full Name *</label>
+ <input type="text" name="full_name" class="form-control" placeholder="John Doe" required>
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Username *</label>
+ <input type="text" name="username" class="form-control" placeholder="johndoe" required>
+ </div>
+ <div class="col-12">
+ <label class="form-label">Email</label>
+ <input type="email" name="email" class="form-control" placeholder="john@example.com">
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Password *</label>
+ <input type="password" name="password" class="form-control" placeholder="Min 6 characters" required>
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Role *</label>
+ <select name="role" class="form-select" required>
+ <option value="User">User (Customer)</option>
+ <option value="Employee">Employee</option>
+ <option value="Manager">Manager</option>
+ <option value="Admin">Admin</option>
+ </select>
+ </div>
+ <div class="col-12 d-flex gap-2">
+ <button type="submit" class="btn btn-primary">Create User</button>
+ <a href="{{ url_for('users.list_users') }}" class="btn btn-outline-secondary">Cancel</a>
+ </div>
+ </div>
+ </form>
+ </div>
+</div>
+{% endblock %}

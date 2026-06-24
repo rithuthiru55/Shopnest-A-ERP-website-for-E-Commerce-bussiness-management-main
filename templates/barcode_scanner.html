@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+{% block title %}Barcode Scanner – ShopNest ERP{% endblock %}
+{% block page_title %}Barcode Scanner{% endblock %}
+{% block content %}
+
+<div class="page-header">
+ <div>
+ <div class="page-title">Barcode & QR Scanner</div>
+ <div class="page-sub">Live camera scan or manual SKU lookup with instant inventory access</div>
+ </div>
+ <div class="d-flex gap-2">
+ <a href="{{ url_for('inventory.list_inventory') }}" class="btn btn-outline-secondary btn-sm">
+ All Products
+ </a>
+ </div>
+</div>
+
+<div class="row g-4">
+ <!-- LEFT: Scanner -->
+ <div class="col-lg-6">
+ <div class="card">
+ <div class="card-header">
+ 
+ Camera Scanner
+ <span id="scanStatus" class="chip chip-orange ms-auto" style="font-size:10px">Standby</span>
+ </div>
+ <!-- Viewport -->
+ <div class="scan-vp" id="scanVp">
+ <video id="vid" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;opacity:.9"></video>
+ <canvas id="cnv" style="display:none"></canvas>
+ <!-- Guide frame -->
+ <div class="scan-guide">
+ <div class="guide-frame">
+ <span class="gc tl"></span><span class="gc tr"></span>
+ <span class="gc bl"></span><span class="gc br"></span>
+ <div class="scan-beam" id="scanBeam"></div>
+ </div>
+ <div class="scan-tip" id="scanTip">Aim at a barcode or QR code</div>
+ </div>
+ <!-- Off state -->
+ <div class="cam-off" id="camOff">
+ <div class="cam-ico"></div>
+ <div style="color:#fff;font-weight:600;margin-bottom:10px">Camera Ready</div>
+ <button class="btn btn-primary btn-sm" onclick="startCam()">Start Scanning</button>
+ </div>
+ </div>
+ <!-- Controls -->
+ <div class="p-4">
+ <div class="d-flex gap-2 mb-3">
+ <div class="search-wrap flex-1">
+ 
+ <input id="skuIn" type="text" class="search-input" style="width:100%"
+ placeholder="Enter SKU, product name or ID…">
+ </div>
+ <button class="btn btn-primary btn-sm px-4" onclick="manualLookup()">
+ Lookup
+ </button>
+ </div>
+ <div class="d-flex gap-2">
+ <button class="btn btn-outline-primary btn-sm flex-1" id="btnStart" onclick="startCam()">
+ Start Camera
+ </button>
+ <button class="btn btn-outline-secondary btn-sm flex-1" id="btnStop" style="display:none" onclick="stopCam()">
+ Stop
+ </button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- RIGHT: Result + History -->
+ <div class="col-lg-6">
+ <!-- Product result card -->
+ <div class="card mb-3" id="resCard" style="display:none">
+ <div class="card-header" style="background:linear-gradient(to right,rgba(201,169,110,.05),transparent)">
+ Product Found
+ <code class="mono ms-auto" id="resSku" style="font-size:11px;background:#F3F4F6;padding:2px 8px;border-radius:5px"></code>
+ </div>
+ <div class="card-body">
+ <div class="d-flex gap-4 mb-4">
+ <!-- QR/Barcode preview -->
+ <div style="flex-shrink:0;text-align:center">
+ <div id="resQR" style="width:90px;height:90px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fafbfd;display:flex;align-items:center;justify-content:center"></div>
+ <div id="resBarcode" style="margin-top:6px;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#fafbfd;display:flex;align-items:center;justify-content:center"></div>
+ </div>
+ <div class="flex-1">
+ <div id="resName" style="font-size:17px;font-weight:800;color:var(--txt);margin-bottom:8px;line-height:1.2"></div>
+ <div class="d-flex flex-wrap gap-2 mb-3" id="resChips"></div>
+ <div class="d-flex gap-2 flex-wrap">
+ <a id="resViewBtn" href="#" class="btn btn-primary btn-sm">View</a>
+ <a id="resEditBtn" href="#" class="btn btn-outline-secondary btn-sm">Edit</a>
+ <button class="btn btn-outline-warning btn-sm" onclick="openAdjust()">Adjust</button>
+ </div>
+ </div>
+ </div>
+ <!-- Stock bar -->
+ <div style="background:#FAFBFD;border-radius:10px;padding:10px 14px">
+ <div class="d-flex justify-content-between mb-1">
+ <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--txt-3)">Stock Level</span>
+ <span id="stockLabel" style="font-size:11px;font-weight:700"></span>
+ </div>
+ <div style="height:6px;background:#E5E7EB;border-radius:3px;overflow:hidden">
+ <div id="stockBar" style="height:100%;border-radius:3px;transition:width .5s ease"></div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Not found -->
+ <div class="card mb-3" id="notFound" style="display:none">
+ <div class="card-body text-center py-4">
+ <div class="empty-ico mx-auto mb-2" style="background:rgba(247,69,93,.08)">
+ 
+ </div>
+ <div style="font-weight:700">Product Not Found</div>
+ <div id="notFoundMsg" style="font-size:12.5px;color:var(--txt-3);margin-top:4px"></div>
+ </div>
+ </div>
+
+ <!-- Scan history -->
+ <div class="card">
+ <div class="card-header">
+ Scan History
+ <button class="btn btn-outline-secondary btn-sm ms-auto" style="font-size:10.5px" onclick="history.length=0;renderHist()">Clear</button>
+ </div>
+ <div id="histList"><div class="empty-st py-3"><div style="font-size:12.5px;color:var(--txt-3)">No scans yet</div></div></div>
+ </div>
+ </div>
+</div>
+
+<!-- Adjust modal -->
+<div class="modal fade" id="adjModal" tabindex="-1">
+ <div class="modal-dialog modal-sm">
+ <div class="modal-content">
+ <div class="modal-header"><h6 class="modal-title fw-700">Adjust Stock</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+ <div class="modal-body">
+ <div id="adjName" style="font-weight:700;margin-bottom:14px"></div>
+ <div class="mb-3">
+ <label class="form-label">Type</label>
+ <select class="form-select" id="adjType">
+ <option value="set">Set Exact Quantity</option>
+ <option value="add">Add to Stock</option>
+ <option value="remove">Remove from Stock</option>
+ </select>
+ </div>
+ <div class="mb-2">
+ <label class="form-label">Quantity</label>
+ <input type="number" class="form-control" id="adjQty" min="0">
+ </div>
+ </div>
+ <div class="modal-footer">
+ <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+ <button type="button" class="btn btn-primary btn-sm" onclick="doAdjust()">Apply</button>
+ </div>
+ </div>
+ </div>
+</div>
+
+<style>
+.scan-vp { position:relative;width:100%;aspect-ratio:4/3;max-height:300px;background:#0A0C14;overflow:hidden; }
+.scan-guide { position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px; }
+.guide-frame { position:relative;width:190px;height:140px; }
+.gc { position:absolute;width:20px;height:20px;border-color:var(--brand);border-style:solid;border-width:0; }
+.gc.tl { top:0;left:0;border-top-width:3px;border-left-width:3px;border-radius:3px 0 0 0; }
+.gc.tr { top:0;right:0;border-top-width:3px;border-right-width:3px;border-radius:0 3px 0 0; }
+.gc.bl { bottom:0;left:0;border-bottom-width:3px;border-left-width:3px;border-radius:0 0 0 3px; }
+.gc.br { bottom:0;right:0;border-bottom-width:3px;border-right-width:3px;border-radius:0 0 3px 0; }
+.scan-beam { position:absolute;left:4px;right:4px;height:2px;background:linear-gradient(90deg,transparent,var(--brand),transparent);top:0;animation:beam 2s ease-in-out infinite;box-shadow:0 0 8px var(--brand); }
+@keyframes beam { 0%,100%{top:4px} 50%{top:calc(100% - 6px)} }
+.scan-tip { font-size:11.5px;font-weight:600;color:rgba(255,255,255,.7);background:rgba(0,0,0,.5);backdrop-filter:blur(4px);padding:5px 13px;border-radius:20px; }
+.cam-off { position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0A0C14; }
+.cam-ico { width:52px;height:52px;border-radius:14px;background:rgba(201,169,110,.18);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:6px; }
+.hist-row { display:flex;align-items:center;gap:10px;padding:9px 18px;border-bottom:1px solid rgba(0,0,0,.04); }
+.hist-row:last-child{border-bottom:none}
+.hist-dot { width:7px;height:7px;border-radius:50%;flex-shrink:0; }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script>
+let stream=null, scanning=false, scanIv=null, curProd=null;
+const hist=[];
+
+async function startCam(){
+ try{
+ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}});
+ document.getElementById('vid').srcObject=stream;
+ document.getElementById('camOff').style.display='none';
+ document.getElementById('btnStart').style.display='none';
+ document.getElementById('btnStop').style.display='';
+ setSt('Scanning…','chip-orange');
+ scanning=true;
+ scanIv=setInterval(frame,350);
+ }catch(e){ alert('Camera unavailable – use manual entry below.'); }
+}
+function stopCam(){
+ if(stream)stream.getTracks().forEach(t=>t.stop()); stream=null;
+ scanning=false; clearInterval(scanIv);
+ document.getElementById('camOff').style.display='flex';
+ document.getElementById('btnStart').style.display='';
+ document.getElementById('btnStop').style.display='none';
+ setSt('Standby','chip-orange');
+}
+function frame(){
+ const v=document.getElementById('vid'),c=document.getElementById('cnv');
+ if(v.readyState!==v.HAVE_ENOUGH_DATA)return;
+ c.width=v.videoWidth; c.height=v.videoHeight;
+ const ctx=c.getContext('2d'); ctx.drawImage(v,0,0,c.width,c.height);
+ const img=ctx.getImageData(0,0,c.width,c.height);
+ const code=jsQR(img.data,img.width,img.height);
+ if(code){
+ let sku=code.data;
+ try{const p=JSON.parse(code.data);sku=p.sku||p.id||code.data;}catch(e){}
+ lookup(String(sku));
+ }
+}
+async function manualLookup(){ const v=document.getElementById('skuIn').value.trim(); if(v)await lookup(v); }
+async function lookup(sku){
+ setSt('Looking up…','chip-amber');
+ const r=await fetch(`/inventory/barcode-lookup?sku=${encodeURIComponent(sku)}`);
+ const d=await r.json();
+ if(d.found){ showProd(d.product); addHist(sku,true,d.product.product_name); }
+ else { showNF(d.error); addHist(sku,false); }
+ setSt('Ready','chip-green');
+}
+function showProd(p){
+ curProd=p;
+ document.getElementById('resCard').style.display='';
+ document.getElementById('notFound').style.display='none';
+ document.getElementById('resName').textContent=p.product_name;
+ document.getElementById('resSku').textContent=p.sku||'ID:'+p.id;
+ document.getElementById('resViewBtn').href=`/inventory`;
+ document.getElementById('resEditBtn').href=`/inventory/${p.id}/edit`;
+ document.getElementById('adjName').textContent=p.product_name;
+
+ const chips=document.getElementById('resChips');
+ chips.innerHTML=
+ `<span class="chip">${p.category||'—'}</span>`+
+ `<span class="chip chip-orange">₹${p.price?.toLocaleString('en-IN')}</span>`+
+ `<span class="chip ${p.quantity===0?'chip-red':p.quantity<=p.reorder_level?'chip-amber':'chip-green'}">Stock: ${p.quantity}</span>`;
+
+ const pct=Math.min(100,Math.round((p.quantity/Math.max(p.reorder_level*3,50))*100));
+ const bar=document.getElementById('stockBar');
+ bar.style.width=pct+'%';
+ bar.style.background=p.quantity===0?'#F7455D':p.quantity<=p.reorder_level?'#F59E0B':'var(--brand)';
+ document.getElementById('stockLabel').textContent=
+ p.quantity===0?'OUT OF STOCK':p.quantity<=p.reorder_level?'LOW STOCK':'IN STOCK';
+
+ document.getElementById('resQR').innerHTML=`<img src="/inventory/${p.id}/qr-svg" width="88" height="88">`;
+ document.getElementById('resBarcode').innerHTML=`<img src="/inventory/${p.id}/barcode-svg" width="160" height="44">`;
+}
+function showNF(msg){
+ document.getElementById('resCard').style.display='none';
+ document.getElementById('notFound').style.display='';
+ document.getElementById('notFoundMsg').textContent=msg;
+}
+function openAdjust(){ new bootstrap.Modal(document.getElementById('adjModal')).show(); }
+async function doAdjust(){
+ if(!curProd)return;
+ const t=document.getElementById('adjType').value;
+ const q=parseInt(document.getElementById('adjQty').value)||0;
+ let nq=curProd.quantity;
+ if(t==='set')nq=q; else if(t==='add')nq+=q; else nq=Math.max(0,nq-q);
+ await fetch(`/inventory/${curProd.id}/quick-adjust`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({quantity:nq})});
+ bootstrap.Modal.getInstance(document.getElementById('adjModal')).hide();
+ curProd.quantity=nq; showProd(curProd);
+}
+function addHist(sku,ok,name){
+ hist.unshift({sku,ok,name:name||'—',time:new Date().toLocaleTimeString()});
+ if(hist.length>12)hist.pop(); renderHist();
+}
+function renderHist(){
+ const el=document.getElementById('histList');
+ if(!hist.length){el.innerHTML='<div class="empty-st py-3"><div style="font-size:12.5px;color:var(--txt-3)">No scans yet</div></div>';return;}
+ el.innerHTML=hist.map(h=>`<div class="hist-row">
+ <div class="hist-dot" style="background:${h.ok?'#10B981':'#F7455D'}"></div>
+ <div style="flex:1;min-width:0">
+ <div style="font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h.ok?h.name:h.sku}</div>
+ <div style="font-size:11px;color:var(--txt-3)">${h.ok?h.sku:'Not found'} · ${h.time}</div>
+ </div>
+ <span class="chip ${h.ok?'chip-green':'chip-red'}" style="font-size:10px">${h.ok?'Found':'Miss'}</span>
+ </div>`).join('');
+}
+function setSt(txt,cls){const el=document.getElementById('scanStatus');el.textContent=txt;el.className='chip '+cls+' ms-auto';}
+document.getElementById('skuIn').addEventListener('keydown',e=>{if(e.key==='Enter')manualLookup();});
+</script>
+{% endblock %}

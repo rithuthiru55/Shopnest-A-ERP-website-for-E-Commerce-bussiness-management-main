@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Add Employee – ShopNest ERP{% endblock %}
+{% block page_title %}Add Employee{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">Add New Employee</div><div class="page-sub">Register a new team member</div></div>
+ <a href="{{ url_for('employees.list_employees') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+</div>
+<div class="card" style="max-width:700px">
+ <div class="card-body">
+ <form method="POST">
+ <div class="row g-3">
+ <div class="col-sm-6">
+ <label class="form-label">Full Name *</label>
+ <input type="text" name="name" class="form-control" placeholder="e.g. Rajesh Kumar" required>
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Email</label>
+ <input type="email" name="email" class="form-control" placeholder="employee@company.com">
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Phone</label>
+ <input type="text" name="phone" class="form-control" placeholder="+91 98765 43210">
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Join Date</label>
+ <input type="date" name="join_date" class="form-control">
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Department *</label>
+ <select name="department" class="form-select" required>
+ <option value="">— Select Department —</option>
+ <option>Management</option><option>Sales</option><option>Operations</option>
+ <option>Warehouse</option><option>Delivery</option><option>Finance</option>
+ <option>HR</option><option>IT</option><option>Customer Support</option>
+ </select>
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Position *</label>
+ <input type="text" name="position" class="form-control" placeholder="e.g. Sales Manager" required>
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Annual Salary ($)</label>
+ <input type="number" name="salary" step="1000" min="0" class="form-control" placeholder="50000">
+ </div>
+ <div class="col-12 d-flex gap-2">
+ <button type="submit" class="btn btn-primary">Add Employee</button>
+ <a href="{{ url_for('employees.list_employees') }}" class="btn btn-outline-secondary">Cancel</a>
+ </div>
+ </div>
+ </form>
+ </div>
+</div>
+{% endblock %}

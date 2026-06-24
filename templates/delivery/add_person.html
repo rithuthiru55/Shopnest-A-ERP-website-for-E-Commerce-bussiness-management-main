@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Add Courier – Mini ERP{% endblock %}
+{% block page_title %}Add Delivery Person{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7">
+<div class="card">
+ <div class="card-header py-3 px-4">New Courier</div>
+ <div class="card-body p-4">
+ <form method="POST">
+ <div class="row g-3">
+ <div class="col-md-6"><label class="form-label fw-semibold">Full Name *</label><input type="text" name="full_name" class="form-control" required></div>
+ <div class="col-md-6"><label class="form-label fw-semibold">Phone *</label><input type="text" name="phone" class="form-control" required></div>
+ <div class="col-md-6"><label class="form-label fw-semibold">Email</label><input type="email" name="email" class="form-control"></div>
+ <div class="col-md-6"><label class="form-label fw-semibold">Vehicle Type</label>
+ <select name="vehicle_type" class="form-select">
+ <option>Bike</option><option>Scooter</option><option>Car</option><option>Van</option><option>Truck</option>
+ </select>
+ </div>
+ <div class="col-md-6"><label class="form-label fw-semibold">Vehicle Number</label><input type="text" name="vehicle_number" class="form-control" placeholder="e.g. TN01AB1234"></div>
+ <div class="col-md-6"><label class="form-label fw-semibold">License Number</label><input type="text" name="license_number" class="form-control"></div>
+ <div class="col-md-6"><label class="form-label fw-semibold">Delivery Zone</label><input type="text" name="zone" class="form-control" placeholder="e.g. North Chennai"></div>
+ <div class="col-md-6"><label class="form-label fw-semibold">Joining Date</label><input type="date" name="joined_date" class="form-control"></div>
+ </div>
+ <div class="d-flex gap-2 mt-4">
+ <button type="submit" class="btn btn-primary flex-fill">Add Courier</button>
+ <a href="{{ url_for('delivery.list_delivery_persons') }}" class="btn btn-outline-secondary flex-fill">Cancel</a>
+ </div>
+ </form>
+ </div>
+</div>
+</div></div>
+{% endblock %}

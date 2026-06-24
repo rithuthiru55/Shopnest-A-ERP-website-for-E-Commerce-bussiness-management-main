@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Orders – ShopNest ERP{% endblock %}
+{% block page_title %}Orders{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div>
+ <div class="page-title">{% if session.role == 'User' %}My Orders{% else %}Orders{% endif %}</div>
+ <div class="page-sub">{% if session.role == 'User' %}View and manage your orders{% else %}Manage and track all customer orders{% endif %}</div>
+ </div>
+ <div class="d-flex align-items-center gap-2">
+ <div class="search-wrap">
+ 
+ <input type="text" id="tableSearch" class="search-input" placeholder="Search orders…">
+ </div>
+ <a href="{{ url_for('inventory.store') }}" class="btn btn-primary btn-sm">Shop Now</a>
+ </div>
+</div>
+
+<div class="card">
+ <div class="card-body p-0">
+ {% if orders %}
+ <div class="table-responsive">
+ <table class="table mb-0 align-middle">
+ <thead>
+ <tr>
+ <th>Order</th><th>Product</th><th>Customer</th><th>Qty</th>
+ <th>Amount</th><th>Status</th><th>Payment</th><th>Date</th>
+ {% if session.role in ['Admin','Employee'] %}<th>Update Status</th>{% endif %}
+ <th>Actions</th>
+ </tr>
+ </thead>
+ <tbody>
+ {% for o in orders %}
+ <tr>
+ <td><span class="mono" style="font-size:12px;color:var(--txt-3)">#{{ o.id }}</span></td>
+ <td><span style="font-weight:600">{{ o.product_name }}</span></td>
+ <td>
+ <div class="d-flex align-items-center gap-2">
+ <div class="av" style="font-size:11px">{{ o.full_name[:1]|upper if o.full_name else '?' }}</div>
+ <span style="font-size:13px">{{ o.full_name }}</span>
+ </div>
+ </td>
+ <td><span class="badge st-shipped">{{ o.quantity }}</span></td>
+ <td><strong>${{ "%.2f"|format(o.total_amount or 0) }}</strong></td>
+ <td>
+ <span class="badge {% if o.status=='Completed' %}st-completed{% elif o.status=='Pending' %}st-pending{% elif o.status=='Cancelled' %}st-cancelled{% elif o.status in ['Shipped','Processing'] %}st-shipped{% else %}st-pending{% endif %}">
+ {% if o.status=='Completed' %}{% elif o.status=='Pending' %}{% elif o.status=='Cancelled' %}{% elif o.status=='Shipped' %}{% endif %}
+ {{ o.status }}
+ </span>
+ </td>
+ <td>
+ {% set pstatus = o.payment_status if o.payment_status else 'Pending' %}
+ {% if pstatus == 'Paid' %}
+ <span class="badge bg-success">Paid</span>
+ {% elif pstatus == 'Refunded' %}
+ <span class="badge bg-warning text-dark">Refunded</span>
+ {% else %}
+ {% if o.status != 'Cancelled' %}
+ <a href="{{ url_for('payments.checkout', order_id=o.id) }}" class="btn btn-xs btn-warning" style="font-size:11px;padding:3px 8px">
+ Pay Now
+ </a>
+ {% else %}
+ <span class="badge bg-secondary">N/A</span>
+ {% endif %}
+ {% endif %}
+ </td>
+ <td style="color:var(--txt-3);font-size:12px">{{ o.order_date[:10] if o.order_date else '—' }}</td>
+ {% if session.role in ['Admin','Employee'] %}
+ <td>
+ <form method="POST" action="{{ url_for('orders.update_order_status', id=o.id) }}">
+ <select name="status" class="form-select form-select-sm" style="width:130px;font-size:12px" onchange="this.form.submit()">
+ {% for s in ['Pending','Processing','Shipped','Completed','Cancelled'] %}
+ <option value="{{ s }}" {% if o.status==s %}selected{% endif %}>{{ s }}</option>
+ {% endfor %}
+ </select>
+ </form>
+ </td>
+ {% endif %}
+ <td>
+ <div class="d-flex gap-1">
+ {% if session.role in ['Admin','Employee'] %}
+ <form method="POST" action="{{ url_for('invoices.generate_invoice', order_id=o.id) }}" class="d-inline">
+ <button class="act act-inv" title="Generate Invoice"></button>
+ </form>
+ {% if o.status in ['Processing','Pending'] %}
+ <a href="{{ url_for('delivery.create_shipment', order_id=o.id) }}" class="act act-ship" title="Create Shipment"></a>
+ {% endif %}
+ {% endif %}
+ {% if o.status == 'Pending' %}
+ <form method="POST" action="{{ url_for('orders.cancel_order', id=o.id) }}" class="d-inline" onsubmit="return confirm('Cancel this order?')">
+ <button class="act act-del" title="Cancel Order"></button>
+ </form>
+ {% endif %}
+ {% if o.status in ['Completed','Shipped'] %}
+ <a href="{{ url_for('returns.request_return', order_id=o.id) }}" class="act act-ret" title="Request Return"></a>
+ {% endif %}
+ </div>
+ </td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ {% else %}
+ <div class="empty-st">
+ <div class="empty-ico"></div>
+ <div class="empty-title">No orders yet</div>
+ <div class="empty-desc"><a href="{{ url_for('orders.add_order') }}">Place your first order →</a></div>
+ </div>
+ {% endif %}
+ </div>
+</div>
+{% endblock %}

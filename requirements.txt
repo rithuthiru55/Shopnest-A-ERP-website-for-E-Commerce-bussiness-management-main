@@ -1,0 +1,27 @@
+# Flask and WSGI
+Flask==3.0.0
+Werkzeug==3.0.1
+gunicorn==21.2.0
+
+# Configuration
+python-dotenv==1.0.0
+
+# Security
+Flask-Cors==4.0.0
+Flask-WTF==1.2.1          # CSRF protection
+
+# Report Export (PDF + Excel)
+reportlab==4.0.9
+openpyxl==3.1.2
+
+# Testing
+pytest==7.4.3
+pytest-flask==1.3.0
+
+# Optional (for production PostgreSQL support only):
+# SQLAlchemy==2.0.23
+# psycopg2-binary==2.9.9
+
+# Optional (for advanced features):
+# Flask-Limiter==3.5.0
+# cryptography==41.0.7

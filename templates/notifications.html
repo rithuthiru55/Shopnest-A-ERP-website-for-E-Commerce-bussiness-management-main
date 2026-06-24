@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Notifications – ShopNest ERP{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div>
+ <div class="page-title">Notifications</div>
+ <div class="page-sub">Your alerts and system updates
+ {% if unread_count and unread_count > 0 %}
+ <span class="badge st-pending ms-2">{{ unread_count }} unread</span>
+ {% endif %}
+ </div>
+ </div>
+ {% if notifications %}
+ <form method="POST" action="{{ url_for('notifications.mark_all_read') }}">
+ <button type="submit" class="btn btn-sm btn-outline-secondary">Mark All Read</button>
+ </form>
+ {% endif %}
+</div>
+<div class="card">
+ <div class="card-body p-0">
+ {% if notifications %}
+ {% for n in notifications %}
+ <div class="d-flex align-items-start gap-3 px-4 py-3 border-bottom" style="border-color:#F3F4F6!important;{% if not n.is_read %}background:rgba(255,107,53,0.03){% endif %}">
+ <div style="width:36px;height:36px;border-radius:9px;background:{% if not n.is_read %}rgba(255,107,53,0.1){% else %}#F3F4F6{% endif %};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;color:{% if not n.is_read %}var(--brand){% else %}var(--txt-3){% endif %}">
+ 
+ </div>
+ <div style="flex:1">
+ {% if n.title %}
+ <div style="font-weight:{% if not n.is_read %}700{% else %}600{% endif %};font-size:13.5px;margin-bottom:2px">{{ n.title }}</div>
+ {% endif %}
+ <div style="font-size:13px;color:{% if not n.is_read %}var(--text){% else %}var(--txt-2){% endif %}">{{ n.message }}</div>
+ <div style="font-size:11px;color:var(--txt-3);margin-top:4px">{{ n.created_at[:16] if n.created_at else '—' }}</div>
+ </div>
+ <div class="d-flex align-items-center gap-2">
+ {% if not n.is_read %}
+ <span style="width:8px;height:8px;border-radius:50%;background:var(--brand);display:inline-block;flex-shrink:0"></span>
+ {% endif %}
+ <form method="POST" action="{{ url_for('notifications.delete_notification', notification_id=n.id) }}" class="d-inline">
+ <button class="act act-del" title="Delete" style="opacity:0.5"></button>
+ </form>
+ </div>
+ </div>
+ {% endfor %}
+ {% else %}
+ <div class="empty-st">
+ <div class="empty-ico"></div>
+ <div class="empty-title">No notifications</div>
+ <div class="empty-desc">You're all caught up!</div>
+ </div>
+ {% endif %}
+ </div>
+</div>
+{% endblock %}

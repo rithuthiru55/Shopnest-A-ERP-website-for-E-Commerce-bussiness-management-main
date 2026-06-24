@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}GST Settings – ShopNest ERP{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">GST / Tax Settings</div><div class="page-sub">Company GSTIN and billing configuration</div></div>
+ <div class="d-flex gap-2">
+ <a href="{{ url_for('gst.manage_hsn') }}" class="btn btn-sm btn-outline-secondary">HSN Codes</a>
+ <a href="{{ url_for('gst.gst_summary') }}" class="btn btn-sm btn-outline-primary">GST Summary</a>
+ </div>
+</div>
+
+<div class="row g-3">
+ <div class="col-lg-6">
+ <div class="card">
+ <div class="card-header">Company Details</div>
+ <div class="card-body">
+ <form method="POST">
+ <div class="mb-3">
+ <label class="form-label fw-semibold">Company Name *</label>
+ <input type="text" name="company_name" class="form-control" value="{{ settings.company_name if settings else '' }}" required>
+ </div>
+ <div class="mb-3">
+ <label class="form-label fw-semibold">GSTIN *</label>
+ <input type="text" name="gstin" class="form-control" value="{{ settings.gstin if settings else '' }}"
+ placeholder="e.g. 33AABCS1429B1ZB" maxlength="15" style="text-transform:uppercase"
+ oninput="this.value=this.value.toUpperCase()">
+ <div class="form-text">15-character GST Identification Number</div>
+ </div>
+ <div class="row g-3">
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">State Code</label>
+ <input type="text" name="state_code" class="form-control" value="{{ settings.state_code if settings else '33' }}" maxlength="2" placeholder="33">
+ <div class="form-text">First 2 digits of GSTIN = state code</div>
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">State Name</label>
+ <input type="text" name="state_name" class="form-control" value="{{ settings.state_name if settings else '' }}" placeholder="Tamil Nadu">
+ </div>
+ </div>
+ <div class="mb-3 mt-3">
+ <label class="form-label fw-semibold">Address</label>
+ <textarea name="address" class="form-control" rows="2">{{ settings.address if settings else '' }}</textarea>
+ </div>
+ <div class="row g-3 mb-3">
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Phone</label>
+ <input type="text" name="phone" class="form-control" value="{{ settings.phone if settings else '' }}">
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Email</label>
+ <input type="email" name="email" class="form-control" value="{{ settings.email if settings else '' }}">
+ </div>
+ </div>
+ <button type="submit" class="btn btn-primary">Save Settings</button>
+ </form>
+ </div>
+ </div>
+ </div>
+
+ <!-- GST Rates Reference -->
+ <div class="col-lg-6">
+ <div class="card mb-3">
+ <div class="card-header">GST Slab Reference</div>
+ <div class="card-body p-0">
+ <table class="table mb-0">
+ <thead><tr><th>Rate</th><th>Category</th><th>Examples</th></tr></thead>
+ <tbody>
+ <tr><td><span class="badge bg-success">0%</span></td><td>Exempt</td><td>Fresh vegetables, milk, grains</td></tr>
+ <tr><td><span class="badge bg-info">5%</span></td><td>Essential</td><td>Medicines, edible oil, footwear</td></tr>
+ <tr><td><span class="badge bg-primary">12%</span></td><td>Standard</td><td>Frozen foods, notebooks, phones</td></tr>
+ <tr><td><span class="badge bg-warning text-dark">18%</span></td><td>Standard</td><td>Electronics, restaurant food</td></tr>
+ <tr><td><span class="badge bg-danger">28%</span></td><td>Luxury</td><td>Cars, luxury items, tobacco</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+
+ <div class="card">
+ <div class="card-header">How GST Works</div>
+ <div class="card-body" style="font-size:13px;color:var(--txt-2)">
+ <div class="mb-2"><strong>Intra-State (Same State):</strong> CGST + SGST (split equally)</div>
+ <div class="mb-2">Example: 18% GST → 9% CGST + 9% SGST</div>
+ <hr>
+ <div class="mb-2"><strong>Inter-State (Different State):</strong> IGST (full rate)</div>
+ <div class="mb-2">Example: 18% GST → 18% IGST</div>
+ <hr>
+ <div style="color:var(--txt-3)">Our company is in {{ settings.state_name if settings else 'Tamil Nadu' }} (State Code: {{ settings.state_code if settings else '33' }})</div>
+ </div>
+ </div>
+ </div>
+</div>
+{% endblock %}

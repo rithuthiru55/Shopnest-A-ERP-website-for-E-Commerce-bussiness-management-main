@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}403 Forbidden – ShopNest ERP{% endblock %}
+{% block page_title %}Access Denied{% endblock %}
+{% block content %}
+<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;padding:40px 20px">
+ <div style="font-size:96px;font-weight:900;background:linear-gradient(135deg,#e11d48,#be123c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin-bottom:16px">403</div>
+ <div style="font-size:22px;font-weight:800;color:var(--text);margin-bottom:8px">Access Denied</div>
+ <div style="font-size:14px;color:var(--txt-3);max-width:380px;line-height:1.6;margin-bottom:28px">You don't have permission to access this page. Contact your administrator if you believe this is a mistake.</div>
+ <div class="d-flex gap-3 justify-content-center">
+ <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+ <a href="javascript:history.back()" class="btn btn-outline-secondary">Go Back</a>
+ </div>
+</div>
+{% endblock %}

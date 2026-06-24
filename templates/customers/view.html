@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ customer.company_name }} – Mini ERP{% endblock %}
+{% block page_title %}Customer Profile{% endblock %}
+{% block content %}
+<div class="row g-3">
+ <!-- Info Card -->
+ <div class="col-md-4">
+ <div class="card mb-3">
+ <div class="card-body p-4 text-center">
+ <div class="mb-3 mx-auto d-flex align-items-center justify-content-center" style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#3498db,#2980b9)">
+ 
+ </div>
+ <h5 class="fw-bold mb-0">{{ customer.company_name }}</h5>
+ {% if customer.contact_name %}<p class="text-muted small mb-1">{{ customer.contact_name }}</p>{% endif %}
+ <span class="badge {% if customer.customer_type=='B2B' %}bg-primary{% else %}bg-info{% endif %} mb-2">{{ customer.customer_type or 'B2B' }}</span>
+ <div class="text-muted small">{{ customer.email or '' }}</div>
+ <div class="text-muted small">{{ customer.phone or '' }}</div>
+ {% if customer.address %}
+ <div class="border-top mt-2 pt-2 text-muted small">
+ {{ customer.address }}<br>
+ {% if customer.city %}{{ customer.city }}, {% endif %}{% if customer.state %}{{ customer.state }} {% endif %}{{ customer.zip_code or '' }}<br>
+ {{ customer.country or '' }}
+ </div>
+ {% endif %}
+ {% if customer.tax_id %}<div class="text-muted small mt-1">Tax ID: {{ customer.tax_id }}</div>{% endif %}
+ </div>
+ </div>
+ {% if session.role in ['Admin','Employee'] %}
+ <a href="{{ url_for('customers.edit_customer', id=customer.id) }}" class="btn btn-outline-primary w-100 mb-2">Edit Customer</a>
+ <form method="POST" action="{{ url_for('customers.delete_customer', id=customer.id) }}" onsubmit="return confirm('Delete this customer?')">
+ <button class="btn btn-outline-danger w-100">Delete</button>
+ </form>
+ {% endif %}
+ </div>
+
+ <!-- Stats + Orders -->
+ <div class="col-md-8">
+ {% if stats %}
+ <div class="row g-2 mb-3">
+ <div class="col-4">
+ <div class="card text-center p-3">
+ <div class="text-muted small">Orders</div>
+ <div class="fs-3 fw-bold text-primary">{{ stats.total_orders or 0 }}</div>
+ </div>
+ </div>
+ <div class="col-4">
+ <div class="card text-center p-3">
+ <div class="text-muted small">Total Spent</div>
+ <div class="fs-3 fw-bold text-success">${{ "%.0f"|format(stats.total_spent or 0) }}</div>
+ </div>
+ </div>
+ <div class="col-4">
+ <div class="card text-center p-3">
+ <div class="text-muted small">Avg Order</div>
+ <div class="fs-3 fw-bold text-info">${{ "%.0f"|format(stats.avg_order or 0) }}</div>
+ </div>
+ </div>
+ </div>
+ <div class="mb-3">
+ <div class="text-muted small">Credit Limit: <strong>${{ "%.0f"|format(customer.credit_limit or 0) }}</strong></div>
+ {% if stats.last_order %}<div class="text-muted small">Last Order: <strong>{{ stats.last_order[:10] }}</strong></div>{% endif %}
+ </div>
+ {% endif %}
+
+ <div class="card">
+ <div class="card-header py-3 px-4">Order History</div>
+ <div class="card-body p-0">
+ {% if orders %}
+ <div class="table-responsive">
+ <table class="table table-hover mb-0">
+ <thead class="table-light"><tr><th>ID</th><th>Product</th><th>Qty</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+ <tbody>
+ {% for o in orders %}
+ <tr>
+ <td class="text-muted">#{{ o.id }}</td>
+ <td>{{ o.product_name }}</td>
+ <td>{{ o.quantity }}</td>
+ <td>${{ "%.2f"|format(o.total_amount or 0) }}</td>
+ <td><span class="badge {% if o.status=='Completed' %}bg-success{% elif o.status=='Pending' %}bg-warning text-dark{% elif o.status=='Cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">{{ o.status }}</span></td>
+ <td class="text-muted small">{{ o.order_date[:10] if o.order_date else '—' }}</td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ {% else %}
+ <div class="text-center text-muted py-4 small">No orders found for this customer</div>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+</div>
+{% endblock %}

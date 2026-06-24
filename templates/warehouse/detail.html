@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ warehouse.name }} – ShopNest ERP{% endblock %}
+{% block page_title %}{{ warehouse.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div>
+ <div class="page-title">{{ warehouse.name }}</div>
+ <div class="page-sub">{{ warehouse.location }} · {{ warehouse.city }}, {{ warehouse.state }}</div>
+ </div>
+ <div class="d-flex gap-2">
+ <a href="{{ url_for('warehouse.transfer_stock') }}" class="btn btn-sm btn-outline-primary">
+ Transfer Stock
+ </a>
+ <a href="{{ url_for('warehouse.list_warehouses') }}" class="btn btn-sm btn-outline-secondary">
+ All Warehouses
+ </a>
+ </div>
+</div>
+
+<div class="row g-3 mb-4">
+ <div class="col-md-3"><div class="card text-center p-3"><div style="font-size:26px;font-weight:800;color:var(--brand)">{{ stock|length }}</div><div style="font-size:11px;color:var(--txt-3);text-transform:uppercase;letter-spacing:0.5px">Products</div></div></div>
+ <div class="col-md-3"><div class="card text-center p-3"><div style="font-size:26px;font-weight:800;color:#059669">{{ "{:,}".format(stock|sum(attribute='quantity')) }}</div><div style="font-size:11px;color:var(--txt-3);text-transform:uppercase;letter-spacing:0.5px">Total Units</div></div></div>
+ <div class="col-md-3"><div class="card text-center p-3"><div style="font-size:26px;font-weight:800;color:#2563eb">{{ stock|selectattr('quantity','le','reorder_level')|list|length }}</div><div style="font-size:11px;color:var(--txt-3);text-transform:uppercase;letter-spacing:0.5px">Low Stock</div></div></div>
+ <div class="col-md-3"><div class="card text-center p-3"><div style="font-size:26px;font-weight:800;color:#7c3aed">{{ warehouse.manager_name or '—' }}</div><div style="font-size:11px;color:var(--txt-3);text-transform:uppercase;letter-spacing:0.5px">Manager</div></div></div>
+</div>
+
+<div class="card">
+ <div class="card-header d-flex justify-content-between align-items-center">
+ <span>Stock Levels</span>
+ {% if user.role in ['Admin','Manager','Employee'] %}
+ <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#adjustModal">
+ Adjust Stock
+ </button>
+ {% endif %}
+ </div>
+ <div class="card-body p-0">
+ <div class="table-responsive">
+ <table class="table mb-0" id="stockTable">
+ <thead><tr>
+ <th>Product</th><th>SKU</th><th>Category</th>
+ <th class="text-center">Qty</th><th class="text-center">Reserved</th>
+ <th class="text-center">Available</th><th>Status</th>
+ </tr></thead>
+ <tbody>
+ {% for s in stock %}
+ <tr>
+ <td style="font-weight:600">{{ s.product_name }}</td>
+ <td><code style="font-size:11px;background:var(--body-bg);padding:2px 6px;border-radius:4px">{{ s.sku or '—' }}</code></td>
+ <td><span class="badge" style="background:rgba(99,102,241,0.1);color:#4f46e5;font-size:10px">{{ s.category }}</span></td>
+ <td class="text-center"><strong>{{ s.quantity }}</strong></td>
+ <td class="text-center" style="color:var(--txt-3)">{{ s.reserved_quantity }}</td>
+ <td class="text-center"><strong style="color:{% if (s.quantity - s.reserved_quantity) <= s.reorder_level %}#dc2626{% else %}#059669{% endif %}">{{ s.quantity - s.reserved_quantity }}</strong></td>
+ <td>
+ {% if s.quantity == 0 %}<span class="badge" style="background:rgba(239,68,68,0.1);color:#dc2626">Out of Stock</span>
+ {% elif s.quantity <= s.reorder_level %}<span class="badge" style="background:rgba(245,158,11,0.1);color:#d97706">Low Stock</span>
+ {% else %}<span class="badge" style="background:rgba(34,197,94,0.1);color:#16a34a">In Stock</span>{% endif %}
+ </td>
+ </tr>
+ {% else %}
+ <tr><td colspan="7"><div class="empty-st py-4"><div class="empty-title">No stock recorded for this warehouse</div></div></td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ </div>
+</div>
+
+<!-- Adjust Stock Modal -->
+<div class="modal fade" id="adjustModal" tabindex="-1">
+ <div class="modal-dialog">
+ <div class="modal-content">
+ <div class="modal-header"><h5 class="modal-title">Adjust Stock</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+ <form method="POST" action="{{ url_for('warehouse.adjust_stock', wid=warehouse.id) }}">
+ <div class="modal-body">
+ <div class="mb-3">
+ <label class="form-label">Product</label>
+ <select name="product_id" class="form-select" required>
+ <option value="">Select product…</option>
+ {% for p in all_products %}
+ <option value="{{ p.id }}">{{ p.product_name }} {% if p.sku %}({{ p.sku }}){% endif %}</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div class="mb-3">
+ <label class="form-label">New Quantity</label>
+ <input type="number" name="quantity" class="form-control" min="0" required placeholder="Enter absolute quantity">
+ <div class="form-text">This sets the absolute quantity, not an adjustment delta.</div>
+ </div>
+ </div>
+ <div class="modal-footer">
+ <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+ <button type="submit" class="btn btn-primary btn-sm">Update Stock</button>
+ </div>
+ </form>
+ </div>
+ </div>
+</div>
+{% endblock %}

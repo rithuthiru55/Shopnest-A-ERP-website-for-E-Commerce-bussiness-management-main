@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}API Documentation – ShopNest ERP{% endblock %}
+{% block page_title %}API Docs{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div>
+ <div class="page-title">REST API Documentation</div>
+ <div class="page-sub">ShopNest ERP API {{ version }} — Complete endpoint reference</div>
+ </div>
+ <div class="d-flex gap-2 align-items-center">
+ <span class="badge" style="background:rgba(34,197,94,0.1);color:#16a34a;padding:7px 14px;font-size:11px;border-radius:20px">Live</span>
+ <a href="{{ url_for('api.api_spec') }}" target="_blank" class="btn btn-sm btn-outline-primary">
+ OpenAPI JSON
+ </a>
+ </div>
+</div>
+
+<!-- API Overview Banner -->
+<div class="api-hero mb-4">
+ <div class="api-hero-bg"></div>
+ <div class="api-hero-content">
+ <div class="row align-items-center">
+ <div class="col-md-6">
+ <div class="api-version-badge">v1.0.0</div>
+ <h2 style="color:#fff;font-weight:800;font-size:22px;margin-bottom:8px">ShopNest ERP REST API</h2>
+ <p style="color:rgba(255,255,255,0.7);font-size:13px;margin-bottom:16px">Session-based authentication. All endpoints require login except auth routes. Responses are JSON.</p>
+ <div class="api-base-url">
+ <code>Base URL: <strong>https://your-domain.com/api/v1</strong></code>
+ </div>
+ </div>
+ <div class="col-md-6 text-end d-none d-md-block">
+ <div class="api-stats-grid">
+ <div class="api-stat-box"><div style="font-size:28px;font-weight:900;color:#FF6B35">{{ endpoints|length }}</div><div style="font-size:10px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px">Modules</div></div>
+ <div class="api-stat-box"><div style="font-size:28px;font-weight:900;color:#FF9F1C">{{ endpoints.values()|map('length')|sum }}</div><div style="font-size:10px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px">Endpoints</div></div>
+ <div class="api-stat-box"><div style="font-size:28px;font-weight:900;color:#34d399">4</div><div style="font-size:10px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px">Roles</div></div>
+ </div>
+ </div>
+ </div>
+ </div>
+</div>
+
+<!-- Auth Info -->
+<div class="row g-3 mb-4">
+ <div class="col-md-4">
+ <div class="card info-card info-card-auth h-100">
+ <div class="card-body">
+ <div class="info-icon"></div>
+ <div style="font-weight:700;margin-bottom:4px">Authentication</div>
+ <div style="font-size:12px;color:var(--txt-2)">Session-based via POST /auth/login. Include CSRF protection on state-changing endpoints.</div>
+ </div>
+ </div>
+ </div>
+ <div class="col-md-4">
+ <div class="card info-card info-card-json h-100">
+ <div class="card-body">
+ <div class="info-icon" style="background:rgba(99,102,241,0.1);color:#4f46e5"></div>
+ <div style="font-weight:700;margin-bottom:4px">Request Format</div>
+ <div style="font-size:12px;color:var(--txt-2)">Content-Type: application/json for POST/PUT. Form data accepted for multipart uploads.</div>
+ </div>
+ </div>
+ </div>
+ <div class="col-md-4">
+ <div class="card info-card info-card-errors h-100">
+ <div class="card-body">
+ <div class="info-icon" style="background:rgba(239,68,68,0.1);color:#dc2626"></div>
+ <div style="font-weight:700;margin-bottom:4px">Error Handling</div>
+ <div style="font-size:12px;color:var(--txt-2)">Standard HTTP status codes. 401 Unauthorized, 403 Forbidden, 404 Not Found, 500 Server Error.</div>
+ </div>
+ </div>
+ </div>
+</div>
+
+<!-- Sidebar + Content Layout -->
+<div class="row g-4">
+ <div class="col-md-3 d-none d-md-block">
+ <div class="api-nav-sticky">
+ <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--txt-3);padding:0 4px 8px">Navigation</div>
+ {% for module_name in endpoints.keys() %}
+ <a href="#module-{{ module_name|replace(' ','_') }}" class="api-nav-link">
+ 
+ {{ module_name }}
+ <span class="api-nav-count">{{ endpoints[module_name]|length }}</span>
+ </a>
+ {% endfor %}
+ </div>
+ </div>
+
+ <div class="col-md-9">
+ {% for module_name, module_endpoints in endpoints.items() %}
+ <div class="api-module mb-5" id="module-{{ module_name|replace(' ','_') }}">
+ <div class="api-module-header">
+ 
+ {{ module_name }}
+ </div>
+
+ {% for ep in module_endpoints %}
+ <div class="api-endpoint">
+ <div class="api-endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+ <div class="d-flex align-items-center gap-3 flex-wrap">
+ <span class="method-badge method-{{ ep.method|lower }}">{{ ep.method }}</span>
+ <code class="api-path">{{ ep.path }}</code>
+ <span style="font-size:12.5px;color:var(--txt-2)">{{ ep.description }}</span>
+ </div>
+ <div class="d-flex align-items-center gap-2">
+ {% if not ep.auth %}
+ <span class="badge" style="background:rgba(34,197,94,0.1);color:#16a34a;font-size:10px">Public</span>
+ {% else %}
+ <span class="badge" style="background:rgba(245,158,11,0.1);color:#d97706;font-size:10px">Auth Required</span>
+ {% endif %}
+ 
+ </div>
+ </div>
+ <div class="api-endpoint-body">
+ {% if ep.roles %}
+ <div class="api-section-label">Access Roles</div>
+ <div class="d-flex gap-2 mb-3 flex-wrap">
+ {% for role in ep.roles %}
+ <span class="role-chip role-chip-{{ role|lower }}">{{ role }}</span>
+ {% endfor %}
+ </div>
+ {% endif %}
+
+ {% if ep.params %}
+ <div class="api-section-label">Parameters</div>
+ <div class="api-params-table mb-3">
+ <table class="table table-sm mb-0">
+ <thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+ <tbody>
+ {% for p in ep.params %}
+ <tr>
+ <td><code class="param-name">{{ p.name }}</code></td>
+ <td><span class="param-type param-type-{{ p.type }}">{{ p.type }}</span></td>
+ <td>{% if p.required %}<span class="badge" style="background:rgba(239,68,68,0.1);color:#dc2626;font-size:9px">required</span>{% else %}<span style="color:var(--txt-3);font-size:11px">optional</span>{% endif %}</td>
+ <td style="font-size:12px;color:var(--txt-2)">{{ p.desc }}</td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ {% endif %}
+
+ <div class="api-section-label">Response</div>
+ <div class="api-code-block">
+ {% if ep.response is string %}
+ <span style="color:#34d399">// {{ ep.response }}</span>
+ {% else %}
+ <span style="color:#9ca3af">// 200 OK</span>
+{{ ep.response | tojson(indent=2) }}
+ {% endif %}
+ </div>
+
+ <!-- Try it button -->
+ <div class="mt-3">
+ <a href="{{ ep.path.replace('{id}','1').replace('/api/v1','').replace('{type}','inventory') }}" target="_blank" class="btn btn-sm btn-outline-secondary" style="font-size:11px">
+ Try Endpoint
+ </a>
+ </div>
+ </div>
+ </div>
+ {% endfor %}
+ </div>
+ {% endfor %}
+ </div>
+</div>
+
+<style>
+/* Hero */
+.api-hero { position:relative; border-radius:16px; overflow:hidden; padding:28px 32px; background:var(--sidebar-bg); }
+.api-hero-bg { position:absolute;inset:0;background:radial-gradient(circle at 80% 50%, rgba(255,107,53,0.15),transparent 60%), radial-gradient(circle at 20% 80%, rgba(255,159,28,0.08),transparent 50%); }
+.api-hero-content { position:relative; z-index:1; }
+.api-version-badge { display:inline-block;background:rgba(255,107,53,0.2);color:var(--brand);padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px; }
+.api-base-url { background:rgba(0,0,0,0.06);border:1px solid rgba(255,255,255,0.1);padding:8px 14px;border-radius:8px;font-size:12px;color:rgba(255,255,255,0.6); }
+.api-base-url strong { color:#FF9F1C; }
+.api-stats-grid { display:flex;gap:16px;justify-content:flex-end; }
+.api-stat-box { text-align:center;background:rgba(255,255,255,0.05);border-radius:12px;padding:14px 18px; }
+
+/* Info cards */
+.info-card { border: none; }
+.info-icon { width:38px;height:38px;border-radius:10px;background:rgba(255,107,53,0.1);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:10px; }
+
+/* Navigation */
+.api-nav-sticky { position:sticky;top:80px;padding:16px;background:var(--card-bg);border:1px solid var(--border);border-radius:12px; }
+.api-nav-link { display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--txt-2);font-size:12.5px;font-weight:500;margin-bottom:2px;transition:all 0.14s; }
+.api-nav-link:hover { background:rgba(255,107,53,0.06);color:var(--brand); }
+.api-nav-icon { width:18px;text-align:center;font-size:11px;color:var(--txt-3); }
+.api-nav-count { margin-left:auto;background:var(--body-bg);border-radius:10px;padding:1px 7px;font-size:10px;color:var(--txt-3); }
+
+/* Module */
+.api-module-header { display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;color:var(--text);padding:0 0 14px;border-bottom:2px solid var(--brand);margin-bottom:16px; }
+.api-module-header i { color:var(--brand); }
+
+/* Endpoint */
+.api-endpoint { border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden;transition:all 0.18s; }
+.api-endpoint:hover { border-color:rgba(255,107,53,0.3); }
+.api-endpoint.open .api-toggle-icon { transform:rotate(180deg); }
+.api-endpoint.open .api-endpoint-body { display:block; }
+.api-endpoint-header { display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;background:var(--card-bg);gap:12px; }
+.api-endpoint-header:hover { background:rgba(255,107,53,0.02); }
+.api-endpoint-body { display:none;padding:16px;border-top:1px solid var(--border);background:#fafbfc; }
+.api-section-label { font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--txt-3);margin-bottom:8px; }
+.api-path { background:rgba(15,17,23,0.06);color:var(--text);padding:3px 8px;border-radius:5px;font-size:12.5px; }
+.api-code-block { background:#0F1117;color:#e5e7eb;padding:14px 16px;border-radius:8px;font-size:11.5px;font-family:'JetBrains Mono',monospace;white-space:pre-wrap;line-height:1.6; }
+.api-params-table table { background:transparent; }
+.api-params-table thead th { font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--txt-3);background:transparent;border-color:var(--border); }
+
+/* Method badges */
+.method-badge { padding:3px 10px;border-radius:5px;font-size:10px;font-weight:800;letter-spacing:1px;font-family:'JetBrains Mono',monospace; }
+.method-get { background:rgba(34,197,94,0.12);color:#16a34a; }
+.method-post { background:rgba(59,130,246,0.12);color:#2563eb; }
+.method-put { background:rgba(245,158,11,0.12);color:#d97706; }
+.method-patch { background:rgba(139,92,246,0.12);color:#7c3aed; }
+.method-delete { background:rgba(239,68,68,0.12);color:#dc2626; }
+
+/* Role chips */
+.role-chip { padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700; }
+.role-chip-admin { background:rgba(239,68,68,0.1);color:#dc2626; }
+.role-chip-manager { background:rgba(245,158,11,0.1);color:#d97706; }
+.role-chip-employee { background:rgba(59,130,246,0.1);color:#2563eb; }
+.role-chip-user { background:rgba(107,114,128,0.1);color:#4b5563; }
+
+/* Param type */
+.param-name { background:rgba(99,102,241,0.08);color:#4f46e5;padding:1px 6px;border-radius:4px;font-size:11px; }
+.param-type { font-size:10px;font-weight:600;font-family:'JetBrains Mono',monospace; }
+.param-type-string { color:#059669; }
+.param-type-integer { color:#2563eb; }
+.param-type-number { color:#d97706; }
+.param-type-boolean { color:#7c3aed; }
+.param-type-date { color:#dc2626; }
+</style>
+{% endblock %}

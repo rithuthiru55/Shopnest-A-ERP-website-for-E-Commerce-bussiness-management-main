@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Shipments – ShopNest ERP{% endblock %}
+{% block page_title %}Shipments{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">Shipments</div><div class="page-sub">Track and manage all deliveries</div></div>
+ <div class="search-wrap"><input type="text" id="tableSearch" class="search-input" placeholder="Search shipments…"></div>
+</div>
+<div class="card">
+ <div class="card-body p-0">
+ {% if shipments %}
+ <div class="table-responsive">
+ <table class="table mb-0">
+ <thead>
+ <tr><th>Tracking #</th><th>Order</th><th>Courier</th><th>Carrier</th><th>Status</th><th>Created</th><th>Est. Delivery</th><th>Actions</th></tr>
+ </thead>
+ <tbody>
+ {% for s in shipments %}
+ <tr>
+ <td><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--txt-3)">{{ s.tracking_number or '—' }}</span></td>
+ <td><span style="font-size:12px">#{{ s.order_id }}</span></td>
+ <td style="font-size:13px">{{ s.delivery_person_name if s.delivery_person_name is defined else (s.courier_name if s.courier_name is defined else '—') }}</td>
+ <td style="font-size:12.5px;color:var(--txt-2)">{{ s.carrier or '—' }}</td>
+ <td>
+ <span class="badge {% if s.status=='Delivered' %}st-completed{% elif s.status=='In Transit' or s.status=='Out for Delivery' %}st-shipped{% elif s.status=='Pending' %}st-pending{% elif s.status=='Cancelled' %}st-cancelled{% else %}st-pending{% endif %}">
+ {{ s.status or 'Pending' }}
+ </span>
+ </td>
+ <td style="font-size:12px;color:var(--txt-3)">{{ s.created_at[:10] if s.created_at else '—' }}</td>
+ <td style="font-size:12px;color:var(--txt-3)">{{ s.estimated_delivery[:10] if s.estimated_delivery else '—' }}</td>
+ <td>
+ <div class="d-flex gap-1">
+ <a href="{{ url_for('delivery.view_shipment', id=s.id) }}" class="act act-edit" title="View Details"></a>
+ {% if s.tracking_number %}
+ <a href="{{ url_for('delivery.track_order', tracking_number=s.tracking_number) }}" class="act act-ship" title="Track"></a>
+ {% endif %}
+ </div>
+ </td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ {% else %}
+ <div class="empty-st">
+ <div class="empty-ico"></div>
+ <div class="empty-title">No shipments yet</div>
+ <div class="empty-desc">Shipments are created from orders in the Processing or Pending state</div>
+ </div>
+ {% endif %}
+ </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Add Supplier – ShopNest ERP{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">Add Supplier</div><div class="page-sub">Register a new supplier</div></div>
+ <a href="{{ url_for('purchase.list_suppliers') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+</div>
+<div class="card" style="max-width:760px">
+ <div class="card-body">
+ <form method="POST">
+ <div class="row g-3">
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Company Name *</label>
+ <input type="text" name="name" class="form-control" required placeholder="e.g. Tata Electronics Ltd">
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Contact Person</label>
+ <input type="text" name="contact_person" class="form-control" placeholder="Main contact name">
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Email</label>
+ <input type="email" name="email" class="form-control" placeholder="supplier@company.com">
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Phone</label>
+ <input type="text" name="phone" class="form-control" placeholder="+91 98765 43210">
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">GSTIN</label>
+ <input type="text" name="gstin" class="form-control" placeholder="e.g. 27AABCS1429B1ZB" maxlength="15"
+ style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+ <div class="form-text">15-character GST Identification Number</div>
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Payment Terms</label>
+ <select name="payment_terms" class="form-select">
+ <option value="Net 30">Net 30 (Pay within 30 days)</option>
+ <option value="Net 15">Net 15 (Pay within 15 days)</option>
+ <option value="Net 60">Net 60 (Pay within 60 days)</option>
+ <option value="Immediate">Immediate (Pay on delivery)</option>
+ <option value="Advance">Advance (Pay before delivery)</option>
+ </select>
+ </div>
+ <div class="col-12">
+ <label class="form-label fw-semibold">Address</label>
+ <textarea name="address" class="form-control" rows="2" placeholder="Full postal address"></textarea>
+ </div>
+ <div class="col-12 d-flex gap-2">
+ <button type="submit" class="btn btn-primary">Save Supplier</button>
+ <a href="{{ url_for('purchase.list_suppliers') }}" class="btn btn-outline-secondary">Cancel</a>
+ </div>
+ </div>
+ </form>
+ </div>
+</div>
+{% endblock %}

@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+{% block title %}Analytics – ShopNest ERP{% endblock %}
+{% block page_title %}Analytics{% endblock %}
+{% block content %}
+
+<div class="page-header">
+ <div>
+ <div class="page-title">Analytics & Reports</div>
+ <div class="page-sub">Business intelligence, live charts, and multi-format export</div>
+ </div>
+ <div class="dropdown">
+ <button class="btn btn-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+ Export Reports
+ </button>
+ <ul class="dropdown-menu dropdown-menu-end" style="min-width:220px">
+ <li><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--txt-3);padding:4px 12px 6px">Inventory</div></li>
+ <li><a class="dropdown-item" href="{{ url_for('reports.export_report',report_type='inventory') }}">CSV</a></li>
+ <li><a class="dropdown-item" href="{{ url_for('reports.export_report',report_type='inventory',format='excel') }}">Excel</a></li>
+ <li><a class="dropdown-item" href="{{ url_for('reports.export_report',report_type='inventory',format='pdf') }}">PDF</a></li>
+ <li><hr class="dropdown-divider"></li>
+ <li><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--txt-3);padding:4px 12px 6px">Orders & Finance</div></li>
+ <li><a class="dropdown-item" href="{{ url_for('reports.export_report',report_type='orders',format='excel') }}">Orders Excel</a></li>
+ <li><a class="dropdown-item" href="{{ url_for('reports.export_report',report_type='orders',format='pdf') }}">Orders PDF</a></li>
+ <li><a class="dropdown-item" href="{{ url_for('reports.export_report',report_type='expenses',format='excel') }}">Expenses Excel</a></li>
+ <li><hr class="dropdown-divider"></li>
+ <li><a class="dropdown-item" href="{{ url_for('reports.export_report',report_type='employees',format='excel') }}">Employees Excel</a></li>
+ <li><a class="dropdown-item" href="{{ url_for('reports.export_report',report_type='customers',format='excel') }}">Customers Excel</a></li>
+ </ul>
+ </div>
+</div>
+
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-purple">
+ 
+ <div>
+ <div class="kpi-lbl">Total Revenue</div>
+ <div class="kpi-val">₹{{ "{:,.0f}".format(total_revenue or 0) }}</div>
+ </div>
+ <span class="kpi-sub">Completed orders</span>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-blue">
+ 
+ <div>
+ <div class="kpi-lbl">Total Orders</div>
+ <div class="kpi-val">{{ kpi.orders }}</div>
+ </div>
+ <span class="kpi-sub">All time</span>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-neon">
+ 
+ <div>
+ <div class="kpi-lbl">Active Products</div>
+ <div class="kpi-val">{{ kpi.products }}</div>
+ </div>
+ <span class="kpi-sub">Live SKUs</span>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-amber">
+ 
+ <div>
+ <div class="kpi-lbl">Customers</div>
+ <div class="kpi-val">{{ kpi.customers }}</div>
+ </div>
+ <span class="kpi-sub">Registered</span>
+ </div>
+ </div>
+</div>
+
+<!-- Revenue Trend + Donut Row -->
+<div class="row g-3 mb-3">
+ <div class="col-lg-8">
+ <div class="card h-100">
+ <div class="card-header">
+ 
+ Revenue Trend
+ <span class="chip ms-auto" style="font-size:10px">Last 6 months</span>
+ </div>
+ <div class="card-body" style="padding:16px 20px 18px">
+ {% if monthly_revenue and monthly_revenue|length > 0 %}
+ <canvas id="revenueChart" height="82"></canvas>
+ {% else %}
+ <div class="empty-st py-4"><div class="empty-ico"></div><div class="empty-title">No revenue data yet</div></div>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+ <div class="col-lg-4">
+ <div class="card h-100">
+ <div class="card-header">Order Status</div>
+ <div class="card-body d-flex flex-column align-items-center justify-content-center py-3 gap-3">
+ {% if orders_by_status and orders_by_status|length > 0 %}
+ <div style="position:relative;width:168px;height:168px;flex-shrink:0">
+ <canvas id="donutChart" width="168" height="168"></canvas>
+ <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none">
+ <div style="font-size:26px;font-weight:800;line-height:1;color:var(--txt)">{{ kpi.orders }}</div>
+ <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--txt-3);margin-top:3px">Orders</div>
+ </div>
+ </div>
+ <div id="donutLegend" style="display:flex;flex-wrap:wrap;gap:5px 12px;justify-content:center"></div>
+ {% else %}
+ <div class="empty-st py-4"><div class="empty-title">No order data</div></div>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+</div>
+
+<!-- Category Bar + Top Products -->
+<div class="row g-3 mb-3">
+ <div class="col-lg-6">
+ <div class="card h-100">
+ <div class="card-header">Stock by Category</div>
+ <div class="card-body" style="padding:14px 20px 18px">
+ {% if inventory_by_category and inventory_by_category|length > 0 %}
+ <canvas id="categoryChart" height="120"></canvas>
+ {% else %}
+ <div class="empty-st py-4"><div class="empty-title">No inventory data</div></div>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+ <div class="col-lg-6">
+ <div class="card h-100">
+ <div class="card-header">Top Selling Products</div>
+ <div class="card-body p-0">
+ {% if top_products %}
+ <table class="table mb-0">
+ <thead><tr><th style="width:36px"></th><th>Product</th><th class="text-center">Units</th><th>Revenue</th></tr></thead>
+ <tbody>
+ {% for p in top_products %}
+ <tr>
+ <td class="text-center ps-4">
+ {% if loop.index == 1 %}<span class="rank-medal gold">1</span>
+ {% elif loop.index == 2 %}<span class="rank-medal silver">2</span>
+ {% elif loop.index == 3 %}<span class="rank-medal bronze">3</span>
+ {% else %}<span class="rank-medal plain">{{ loop.index }}</span>{% endif %}
+ </td>
+ <td><div style="font-weight:600;font-size:13px">{{ p.product_name }}</div></td>
+ <td class="text-center"><span class="chip chip-blue" style="font-size:10.5px">{{ p.total_sold }}</span></td>
+ <td style="font-weight:700;color:#059669;font-size:13px">₹{{ "{:,.0f}".format(p.revenue or 0) }}</td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ {% else %}
+ <div class="empty-st py-4"><div class="empty-title">No sales data yet</div></div>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+</div>
+
+<!-- Low Stock + Top Customers -->
+<div class="row g-3">
+ <div class="col-lg-6">
+ <div class="card h-100">
+ <div class="card-header">
+ Low Stock Alerts
+ {% if low_stock %}<span class="chip chip-amber ms-auto" style="font-size:10px">{{ low_stock|length }} items</span>{% endif %}
+ </div>
+ <div class="card-body p-0">
+ {% if low_stock %}
+ <table class="table mb-0">
+ <thead><tr><th>Product</th><th>Category</th><th class="text-center">Qty</th><th class="text-center">Reorder</th></tr></thead>
+ <tbody>
+ {% for p in low_stock %}
+ <tr>
+ <td style="font-weight:600;font-size:13px">{{ p.product_name }}</td>
+ <td><span style="font-size:11.5px;color:var(--txt-3)">{{ p.category }}</span></td>
+ <td class="text-center">
+ <span class="badge {% if p.quantity==0 %}st-outstock{% elif p.quantity<=p.reorder_level//2 %}st-cancelled{% else %}st-lowstock{% endif %}">
+ {{ p.quantity }}
+ </span>
+ </td>
+ <td class="text-center" style="color:var(--txt-3);font-size:12px">{{ p.reorder_level }}</td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ {% else %}
+ <div class="empty-st py-5">
+ <div style="font-size:32px;color:#10B981;margin-bottom:10px"></div>
+ <div class="empty-title" style="color:#059669">All products well stocked</div>
+ </div>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+ <div class="col-lg-6">
+ <div class="card h-100">
+ <div class="card-header">Top Customers</div>
+ <div class="card-body p-0">
+ {% if top_customers %}
+ <table class="table mb-0">
+ <thead><tr><th>Customer</th><th class="text-center">Orders</th><th>Total Spent</th></tr></thead>
+ <tbody>
+ {% for c in top_customers %}
+ <tr>
+ <td>
+ <div class="d-flex align-items-center gap-2">
+ <div class="av">{{ c.full_name[0] }}</div>
+ <span style="font-weight:600;font-size:13px">{{ c.full_name }}</span>
+ </div>
+ </td>
+ <td class="text-center"><span class="chip chip-orange" style="font-size:10.5px">{{ c.order_count }}</span></td>
+ <td style="font-weight:700;color:#059669;font-size:13px">₹{{ "{:,.0f}".format(c.total_spent or 0) }}</td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ {% else %}
+ <div class="empty-st py-4"><div class="empty-title">No customer data</div></div>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+</div>
+
+<style>
+.rank-medal {
+ display:inline-flex;align-items:center;justify-content:center;
+ width:22px;height:22px;border-radius:50%;font-size:10px;font-weight:800;
+}
+.rank-medal.gold { background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;box-shadow:0 2px 6px rgba(245,158,11,.4); }
+.rank-medal.silver { background:linear-gradient(135deg,#d1d5db,#9ca3af);color:#fff; }
+.rank-medal.bronze { background:linear-gradient(135deg,#cd7f32,#a16207);color:#fff; }
+.rank-medal.plain { background:var(--bg);color:var(--txt-3); }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+Chart.defaults.font.family = "'Sora', sans-serif";
+Chart.defaults.font.size = 11.5;
+
+const STATUS_COLOR = {
+ Completed:'#10B981', Delivered:'#00D4AA', Shipped:'#3B82F6',
+ Processing:'#1A1A2E', Pending:'#F59E0B', Cancelled:'#F7455D', Confirmed:'#06B6D4'
+};
+
+/* ── 1. Revenue Line ── */
+const revLabels = [{% for m in monthly_revenue %}"{{ m.month }}"{% if not loop.last %},{% endif %}{% endfor %}];
+const revData = [{% for m in monthly_revenue %}{{ m.revenue or 0 }}{% if not loop.last %},{% endif %}{% endfor %}];
+const ordData = [{% for m in monthly_revenue %}{{ m.order_count }}{% if not loop.last %},{% endif %}{% endfor %}];
+
+if (revLabels.length && document.getElementById('revenueChart')) {
+ const ctx = document.getElementById('revenueChart').getContext('2d');
+ const grad = ctx.createLinearGradient(0,0,0,220);
+ grad.addColorStop(0,'rgba(201,169,110,.2)');
+ grad.addColorStop(1,'rgba(201,169,110,.01)');
+
+ new Chart(ctx, {
+ type:'line',
+ data:{
+ labels: revLabels,
+ datasets:[
+ {
+ label:'Revenue (₹)', data: revData,
+ borderColor:'#1A1A2E', backgroundColor: grad,
+ borderWidth:2.5, fill:true, tension:.42,
+ pointBackgroundColor:'#1A1A2E', pointBorderColor:'#fff',
+ pointBorderWidth:2, pointRadius:4, pointHoverRadius:6,
+ yAxisID:'yRev'
+ },
+ {
+ label:'Orders', data: ordData,
+ borderColor:'#00D4AA', backgroundColor:'transparent',
+ borderWidth:2, fill:false, tension:.42,
+ pointBackgroundColor:'#00D4AA', pointBorderColor:'#fff',
+ pointBorderWidth:2, pointRadius:4,
+ borderDash:[5,4], yAxisID:'yOrd'
+ }
+ ]
+ },
+ options:{
+ responsive:true, interaction:{mode:'index',intersect:false},
+ plugins:{
+ legend:{ position:'top', align:'end', labels:{ boxWidth:9, boxHeight:9, padding:16, usePointStyle:true } },
+ tooltip:{
+ backgroundColor:'rgba(10,12,20,.88)', titleColor:'#fff',
+ bodyColor:'rgba(255,255,255,.7)', padding:12,
+ callbacks:{ label: c => c.datasetIndex===0 ? ' ₹'+c.raw.toLocaleString('en-IN') : ' '+c.raw+' orders' }
+ }
+ },
+ scales:{
+ yRev:{ position:'left', beginAtZero:true,
+ grid:{ color:'rgba(0,0,0,.04)' },
+ ticks:{ color:'#9CA3AF', callback: v => '₹'+(v>=100000?(v/100000).toFixed(1)+'L':v.toLocaleString('en-IN')) }
+ },
+ yOrd:{ position:'right', beginAtZero:true, grid:{display:false}, ticks:{color:'#9CA3AF'} },
+ x:{ grid:{display:false}, ticks:{color:'#9CA3AF'} }
+ }
+ }
+ });
+}
+
+/* ── 2. Donut ── */
+const stLabels = [{% for s in orders_by_status %}"{{ s.status }}"{% if not loop.last %},{% endif %}{% endfor %}];
+const stCounts = [{% for s in orders_by_status %}{{ s.count }}{% if not loop.last %},{% endif %}{% endfor %}];
+
+if (stLabels.length && document.getElementById('donutChart')) {
+ const bgColors = stLabels.map(l=>(STATUS_COLOR[l]||'#9ca3af')+'28');
+ const bdColors = stLabels.map(l=> STATUS_COLOR[l]||'#9ca3af');
+
+ new Chart(document.getElementById('donutChart'), {
+ type:'doughnut',
+ data:{ labels:stLabels, datasets:[{ data:stCounts, backgroundColor:bgColors, borderColor:bdColors, borderWidth:2.5, hoverOffset:6 }] },
+ options:{
+ cutout:'70%', responsive:false,
+ plugins:{
+ legend:{display:false},
+ tooltip:{ backgroundColor:'rgba(10,12,20,.88)', titleColor:'#fff', bodyColor:'rgba(255,255,255,.75)', padding:10 }
+ }
+ }
+ });
+ const leg = document.getElementById('donutLegend');
+ stLabels.forEach((l,i)=>{
+ leg.innerHTML+=`<div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--txt-2)">
+ <span style="width:8px;height:8px;border-radius:50%;background:${bdColors[i]};display:inline-block;flex-shrink:0"></span>
+ ${l} <strong style="color:var(--txt)">(${stCounts[i]})</strong>
+ </div>`;
+ });
+}
+
+/* ── 3. Category Bars ── */
+const catLabels = [{% for i in inventory_by_category %}"{{ i.category or 'Other' }}"{% if not loop.last %},{% endif %}{% endfor %}];
+const catQtys = [{% for i in inventory_by_category %}{{ i.total_quantity }}{% if not loop.last %},{% endif %}{% endfor %}];
+const catCounts = [{% for i in inventory_by_category %}{{ i.product_count }}{% if not loop.last %},{% endif %}{% endfor %}];
+const palette = ['#1A1A2E','#00D4AA','#F59E0B','#F7455D','#38BDF8','#10B981','#F97316'];
+
+if (catLabels.length && document.getElementById('categoryChart')) {
+ new Chart(document.getElementById('categoryChart'), {
+ type:'bar',
+ data:{
+ labels:catLabels,
+ datasets:[
+ {
+ label:'Stock Units', data:catQtys,
+ backgroundColor: catLabels.map((_,i)=>palette[i%palette.length]+'28'),
+ borderColor: catLabels.map((_,i)=>palette[i%palette.length]),
+ borderWidth:2, borderRadius:8, borderSkipped:false, yAxisID:'yQ'
+ },
+ {
+ label:'Products', data:catCounts, type:'line',
+ borderColor:'#F97316', backgroundColor:'transparent',
+ borderWidth:2, fill:false, tension:.3,
+ pointBackgroundColor:'#F97316', pointBorderColor:'#fff',
+ pointBorderWidth:2, pointRadius:4, yAxisID:'yP'
+ }
+ ]
+ },
+ options:{
+ responsive:true, interaction:{mode:'index',intersect:false},
+ plugins:{
+ legend:{ position:'top', align:'end', labels:{ boxWidth:9, boxHeight:9, padding:14, usePointStyle:true } },
+ tooltip:{ backgroundColor:'rgba(10,12,20,.88)', titleColor:'#fff', bodyColor:'rgba(255,255,255,.75)', padding:10 }
+ },
+ scales:{
+ yQ:{ beginAtZero:true, position:'left', grid:{color:'rgba(0,0,0,.04)'}, ticks:{color:'#9CA3AF'} },
+ yP:{ beginAtZero:true, position:'right', grid:{display:false}, ticks:{color:'#9CA3AF',stepSize:1} },
+ x:{ grid:{display:false}, ticks:{color:'#9CA3AF'} }
+ }
+ }
+ });
+}
+</script>
+{% endblock %}

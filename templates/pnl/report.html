@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% block title %}P&L Report – ShopNest ERP{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div>
+ <div class="page-title">Profit & Loss Statement</div>
+ <div class="page-sub">{{ period_label }} &nbsp;·&nbsp; {{ from_date }} to {{ to_date }}</div>
+ </div>
+ <div class="d-flex gap-2">
+ {% for p, label in [('week','Week'),('month','Month'),('quarter','Quarter'),('year','FY'),('all','All Time')] %}
+ <a href="{{ url_for('pnl.pnl_report') }}?period={{ p }}"
+ class="btn btn-sm {% if period == p %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+ {% endfor %}
+ <button onclick="window.print()" class="btn btn-sm btn-outline-secondary">Print</button>
+ </div>
+</div>
+
+<!-- Key Metrics Banner -->
+<div class="row g-3 mb-3">
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-blue">
+ <div><div class="kpi-label">Net Revenue</div><div class="kpi-value">₹{{ "%.0f"|format(net_sales) }}</div></div>
+ <div class="kpi-foot">{{ sales.order_count }} paid orders</div>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-{% if gross_profit >= 0 %}green{% else %}rose{% endif %}">
+ <div><div class="kpi-label">Gross Profit</div><div class="kpi-value">₹{{ "%.0f"|format(gross_profit) }}</div></div>
+ <div class="kpi-foot">Margin: {{ "%.1f"|format(gross_margin) }}%</div>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-amber">
+ <div><div class="kpi-label">Total Expenses</div><div class="kpi-value">₹{{ "%.0f"|format(opex) }}</div></div>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-{% if net_profit >= 0 %}green{% else %}rose{% endif %}">
+ <div><div class="kpi-label">Net Profit</div><div class="kpi-value">₹{{ "%.0f"|format(net_profit) }}</div></div>
+ <div class="kpi-foot">Margin: {{ "%.1f"|format(net_margin) }}%</div>
+ </div>
+ </div>
+</div>
+
+<div class="row g-3">
+ <!-- P&L Statement -->
+ <div class="col-lg-5">
+ <div class="card">
+ <div class="card-header">Income Statement</div>
+ <div class="card-body p-0">
+ <table class="table mb-0" style="font-size:13px">
+ <tbody>
+ <tr style="background:rgba(59,130,246,0.06)">
+ <td colspan="2" class="fw-bold" style="padding-top:12px;color:#3B82F6;font-size:11px;text-transform:uppercase;letter-spacing:1px">Revenue</td>
+ </tr>
+ <tr><td>Gross Sales</td><td class="text-end">₹{{ "%.2f"|format(sales.gross_sales or 0) }}</td></tr>
+ <tr><td style="color:var(--txt-3)">Less: Discounts</td><td class="text-end" style="color:#DC2626">– ₹{{ "%.2f"|format(sales.total_discounts or 0) }}</td></tr>
+ <tr><td style="color:var(--txt-3)">Less: Refunds</td><td class="text-end" style="color:#DC2626">– ₹{{ "%.2f"|format(refunds) }}</td></tr>
+ <tr class="fw-bold" style="border-top:2px solid var(--border)">
+ <td>Net Revenue</td><td class="text-end" style="color:#3B82F6">₹{{ "%.2f"|format(net_sales) }}</td>
+ </tr>
+
+ <tr style="background:rgba(239,68,68,0.06)">
+ <td colspan="2" class="fw-bold" style="padding-top:12px;color:#EF4444;font-size:11px;text-transform:uppercase;letter-spacing:1px">Cost of Goods</td>
+ </tr>
+ <tr><td>Purchase Cost</td><td class="text-end" style="color:#DC2626">– ₹{{ "%.2f"|format(purchase_cost) }}</td></tr>
+ <tr class="fw-bold" style="border-top:2px solid var(--border)">
+ <td>Gross Profit</td>
+ <td class="text-end" style="color:{% if gross_profit >= 0 %}#059669{% else %}#DC2626{% endif %}">
+ ₹{{ "%.2f"|format(gross_profit) }}
+ <span style="font-size:11px;color:var(--txt-3)">({{ "%.1f"|format(gross_margin) }}%)</span>
+ </td>
+ </tr>
+
+ <tr style="background:rgba(245,158,11,0.06)">
+ <td colspan="2" class="fw-bold" style="padding-top:12px;color:#F59E0B;font-size:11px;text-transform:uppercase;letter-spacing:1px">Operating Expenses</td>
+ </tr>
+ <tr><td>Operating Expenses</td><td class="text-end" style="color:#DC2626">– ₹{{ "%.2f"|format(expenses.total or 0) }}</td></tr>
+ <tr><td>Salary & HR</td><td class="text-end" style="color:#DC2626">– ₹{{ "%.2f"|format(salary_cost) }}</td></tr>
+ <tr class="fw-semibold" style="color:var(--txt-2)">
+ <td>Total OpEx</td><td class="text-end">₹{{ "%.2f"|format(opex) }}</td>
+ </tr>
+
+ <tr style="border-top:3px solid var(--border);background:{% if net_profit >= 0 %}rgba(5,150,105,0.08){% else %}rgba(220,38,38,0.08){% endif %}">
+ <td class="fw-bold" style="font-size:15px">NET PROFIT</td>
+ <td class="text-end fw-bold" style="font-size:16px;color:{% if net_profit >= 0 %}#059669{% else %}#DC2626{% endif %}">
+ ₹{{ "%.2f"|format(net_profit) }}
+ <div style="font-size:11px;font-weight:400;color:var(--txt-3)">Margin: {{ "%.1f"|format(net_margin) }}%</div>
+ </td>
+ </tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+
+ <!-- Expense Breakdown -->
+ {% if expense_by_cat %}
+ <div class="card mt-3">
+ <div class="card-header">Expense Breakdown</div>
+ <div class="card-body">
+ <canvas id="expenseChart" height="200"></canvas>
+ </div>
+ </div>
+ {% endif %}
+ </div>
+
+ <!-- Charts -->
+ <div class="col-lg-7">
+ <!-- Revenue vs Expense Chart -->
+ <div class="card mb-3">
+ <div class="card-header">Monthly Revenue vs Expense (Last 12 Months)</div>
+ <div class="card-body">
+ <canvas id="revenueExpenseChart" height="220"></canvas>
+ </div>
+ </div>
+
+ <!-- Top Products -->
+ <div class="card mb-3">
+ <div class="card-header">Top 5 Revenue Products</div>
+ <div class="card-body">
+ <canvas id="topProductsChart" height="200"></canvas>
+ </div>
+ </div>
+
+ <!-- Top Products Table -->
+ <div class="card">
+ <div class="card-header" style="font-size:13px">Product Performance</div>
+ <div class="table-responsive">
+ <table class="table table-hover mb-0" style="font-size:12px">
+ <thead><tr><th>#</th><th>Product</th><th>Qty Sold</th><th>Revenue</th></tr></thead>
+ <tbody>
+ {% for p in top_products %}
+ <tr>
+ <td style="color:var(--txt-3)">{{ loop.index }}</td>
+ <td style="font-weight:600">{{ p.product_name }}</td>
+ <td>{{ p.qty_sold }}</td>
+ <td style="font-weight:700;color:var(--brand)">₹{{ "%.2f"|format(p.revenue) }}</td>
+ </tr>
+ {% else %}
+ <tr><td colspan="4" class="text-center text-muted py-3">No sales in this period.</td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+const isDark = document.documentElement.classList.contains('dark') ||
+ window.matchMedia('(prefers-color-scheme: dark)').matches ||
+ document.body.style.background?.includes('0F1117') ||
+ true; // ERP uses dark sidebar
+
+const gridColor = 'rgba(0,0,0,0.06)';
+const textColor = '#565959';
+
+Chart.defaults.color = textColor;
+Chart.defaults.borderColor = gridColor;
+
+// Monthly sales data from server
+const monthlyLabels = {{ monthly_sales|map(attribute='month')|list|tojson }};
+const monthlyRevenue = {{ monthly_sales|map(attribute='revenue')|list|tojson }};
+
+// Revenue vs Expense Chart
+new Chart(document.getElementById('revenueExpenseChart'), {
+ type: 'bar',
+ data: {
+ labels: monthlyLabels,
+ datasets: [
+ {
+ label: 'Revenue (₹)',
+ data: monthlyRevenue,
+ backgroundColor: 'rgba(255,107,53,0.8)',
+ borderRadius: 6,
+ },
+ {
+ label: 'Expenses (₹)',
+ data: monthlyLabels.map(() => {{ (expenses.total or 0) / [monthly_sales|length, 1]|max | round(2) }}),
+ backgroundColor: 'rgba(239,68,68,0.5)',
+ borderRadius: 6,
+ type: 'line',
+ borderColor: '#EF4444',
+ tension: 0.4,
+ fill: false,
+ pointRadius: 3,
+ }
+ ]
+ },
+ options: {
+ responsive: true,
+ plugins: { legend: { display: true } },
+ scales: {
+ x: { grid: { color: gridColor } },
+ y: {
+ grid: { color: gridColor },
+ ticks: { callback: v => '₹' + (v >= 1000 ? (v/1000).toFixed(0)+'K' : v) }
+ }
+ }
+ }
+});
+
+// Top Products Chart
+{% if top_products %}
+new Chart(document.getElementById('topProductsChart'), {
+ type: 'bar',
+ data: {
+ labels: {{ top_products|map(attribute='product_name')|list|tojson }},
+ datasets: [{
+ label: 'Revenue (₹)',
+ data: {{ top_products|map(attribute='revenue')|list|tojson }},
+ backgroundColor: ['#FF6B35','#3B82F6','#10B981','#8B5CF6','#F59E0B'],
+ borderRadius: 8,
+ }]
+ },
+ options: {
+ indexAxis: 'y',
+ responsive: true,
+ plugins: { legend: { display: false } },
+ scales: {
+ x: {
+ grid: { color: gridColor },
+ ticks: { callback: v => '₹' + (v >= 1000 ? (v/1000).toFixed(0)+'K' : v) }
+ },
+ y: { grid: { display: false } }
+ }
+ }
+});
+{% endif %}
+
+// Expense Breakdown Donut
+{% if expense_by_cat %}
+new Chart(document.getElementById('expenseChart'), {
+ type: 'doughnut',
+ data: {
+ labels: {{ expense_by_cat|map(attribute='category')|list|tojson }},
+ datasets: [{
+ data: {{ expense_by_cat|map(attribute='total')|list|tojson }},
+ backgroundColor: ['#FF6B35','#3B82F6','#10B981','#8B5CF6','#F59E0B','#EF4444','#06B6D4'],
+ borderWidth: 2,
+ borderColor: '#ffffff',
+ }]
+ },
+ options: {
+ responsive: true,
+ plugins: {
+ legend: { position: 'right', labels: { font: { size: 11 } } }
+ }
+ }
+});
+{% endif %}
+</script>
+{% endblock %}

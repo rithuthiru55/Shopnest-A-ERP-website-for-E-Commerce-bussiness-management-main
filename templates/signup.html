@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account – ShopNest</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+/* ── RESET & BASE ─────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --brand:   #1A1A2E;
+  --brand2:  #16213E;
+  --accent:  #C9A96E;
+  --orange:  #E55800;
+  --bg:      #F0EDE8;
+  --white:   #FFFFFF;
+  --border:  #E2DDD6;
+  --txt:     #1A1A2E;
+  --txt2:    #6B7280;
+  --txt3:    #9CA3AF;
+  --radius:  10px;
+  --shadow:  0 20px 60px rgba(26,26,46,.12);
+}
+html, body { height: 100%; }
+body {
+  font-family: "DM Sans", system-ui, sans-serif;
+  min-height: 100vh;
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 60% at 0% 0%, rgba(201,169,110,.07) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 100% 100%, rgba(26,26,46,.04) 0%, transparent 60%);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 40px 16px 60px;
+}
+
+/* ── PAGE WRAPPER ─────────────────────────────────── */
+.page { width: 100%; max-width: 1040px; }
+
+/* ── TOP BRAND BAR ────────────────────────────────── */
+.brand-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 28px;
+}
+.brand-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 9px;
+  background: var(--brand); display: flex; align-items: center; justify-content: center;
+}
+.brand-mark svg { width: 18px; height: 18px; stroke: var(--accent); fill: none; stroke-width: 1.8; }
+.brand-name { font-size: 16px; font-weight: 800; color: var(--brand); letter-spacing: -.3px; }
+.brand-tagline { font-size: 12px; color: var(--txt2); }
+.signin-link { font-size: 13px; color: var(--txt2); }
+.signin-link a { color: var(--brand); font-weight: 700; text-decoration: none; border-bottom: 1.5px solid transparent; transition: border-color .15s; }
+.signin-link a:hover { border-color: var(--accent); color: var(--orange); }
+
+/* ── CARD ─────────────────────────────────────────── */
+.card {
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(255,255,255,.8);
+  overflow: hidden;
+  display: flex;
+}
+
+/* ── LEFT PANEL ───────────────────────────────────── */
+.panel-left {
+  width: 300px; min-width: 300px;
+  background: var(--brand);
+  display: flex; flex-direction: column;
+  padding: 40px 32px;
+  position: relative; overflow: hidden;
+}
+.pl-glow {
+  position: absolute; top: -60px; left: -60px;
+  width: 260px; height: 260px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,169,110,.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+.pl-dots {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.pl-header { position: relative; z-index: 2; }
+.pl-eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(201,169,110,.12); border: 1px solid rgba(201,169,110,.22);
+  border-radius: 20px; padding: 4px 12px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 20px;
+}
+.pl-eyebrow i { font-size: 9px; }
+.pl-title {
+  font-family: "DM Serif Display", serif;
+  font-size: 30px; line-height: 1.15; color: #fff;
+  margin-bottom: 14px;
+}
+.pl-title em { color: var(--accent); font-style: italic; }
+.pl-desc { font-size: 13px; color: rgba(255,255,255,.45); line-height: 1.65; }
+
+/* Stat boxes */
+.pl-stats { position: relative; z-index: 2; margin: 28px 0; display: flex; flex-direction: column; gap: 10px; }
+.pl-stat {
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07);
+  border-radius: var(--radius); padding: 12px 14px;
+  display: flex; align-items: center; gap: 12px;
+}
+.pl-stat-icon {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: rgba(201,169,110,.15); border: 1px solid rgba(201,169,110,.2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 13px; color: var(--accent);
+}
+.pl-stat-label { font-size: 12px; color: rgba(255,255,255,.5); margin-bottom: 1px; }
+.pl-stat-val   { font-size: 13px; font-weight: 700; color: #fff; }
+
+/* Product mini cards */
+.pl-products { position: relative; z-index: 2; display: flex; gap: 8px; }
+.pl-prod {
+  flex: 1; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 8px; padding: 8px; text-align: center;
+}
+.pl-prod-img {
+  width: 100%; aspect-ratio: 1; border-radius: 6px; object-fit: cover;
+  background: rgba(255,255,255,.05); margin-bottom: 5px;
+}
+.pl-prod-name { font-size: 9px; color: rgba(255,255,255,.45); line-height: 1.3; }
+.pl-prod-price { font-size: 10px; font-weight: 700; color: var(--accent); }
+
+/* ── RIGHT FORM PANEL ─────────────────────────────── */
+.panel-right { flex: 1; padding: 40px 44px 44px; overflow-y: auto; }
+
+.form-eyebrow { font-size: 10.5px; font-weight: 700; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+.form-title { font-family: "DM Serif Display", serif; font-size: 28px; color: var(--brand); margin-bottom: 3px; }
+.form-subtitle { font-size: 13px; color: var(--txt2); margin-bottom: 24px; }
+
+/* Step pills */
+.steps { display: flex; align-items: center; gap: 0; margin-bottom: 28px; }
+.step {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 11.5px; font-weight: 600; color: var(--txt3); padding: 6px 14px;
+  border-radius: 20px; background: transparent; transition: all .2s;
+  white-space: nowrap;
+}
+.step.active { background: var(--brand); color: #fff; }
+.step.done   { background: rgba(0,118,0,.1); color: #007600; }
+.step-num {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(0,0,0,.08); display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 800; flex-shrink: 0;
+}
+.step.active .step-num { background: rgba(201,169,110,.25); color: var(--accent); }
+.step.done   .step-num { background: #007600; color: #fff; }
+.step-connector { flex: 1; height: 1px; background: var(--border); min-width: 16px; }
+
+/* Section headings */
+.section-head {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 16px; padding-bottom: 10px;
+  border-bottom: 1.5px solid var(--border);
+}
+.section-icon {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: var(--brand); color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; flex-shrink: 0;
+}
+.section-title { font-size: 13px; font-weight: 700; color: var(--brand); }
+.section-sub   { font-size: 11px; color: var(--txt3); margin-top: 1px; }
+.form-section  { margin-bottom: 22px; }
+
+/* Grid */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+
+/* Form controls */
+.fg { margin-bottom: 14px; }
+.fg-full { grid-column: 1 / -1; }
+label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: #4A4A5A; margin-bottom: 5px; letter-spacing: .1px;
+}
+label .req { color: var(--orange); margin-left: 2px; }
+label .opt { color: var(--txt3); font-weight: 400; font-size: 10.5px; margin-left: 4px; }
+
+.input-wrap { position: relative; }
+.input-icon {
+  position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+  color: var(--txt3); font-size: 12px; pointer-events: none; transition: color .15s;
+}
+input, select, textarea {
+  width: 100%; padding: 9px 12px 9px 33px;
+  border: 1.5px solid var(--border); border-radius: 8px;
+  font-size: 13px; color: var(--txt); font-family: "DM Sans", sans-serif;
+  background: #FAFAF8; transition: border-color .15s, box-shadow .15s, background .15s;
+  outline: none; -webkit-appearance: none;
+}
+input.no-icon, select.no-icon { padding-left: 12px; }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent); background: #fff;
+  box-shadow: 0 0 0 3px rgba(201,169,110,.12);
+}
+.input-wrap:focus-within .input-icon { color: var(--accent); }
+input::placeholder { color: #C4C4CC; }
+select { cursor: pointer; }
+textarea { resize: vertical; padding-top: 10px; min-height: 72px; line-height: 1.5; }
+
+/* Password strength */
+.pw-wrap { position: relative; }
+.pw-toggle {
+  position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+  color: var(--txt3); cursor: pointer; font-size: 12px; transition: color .15s;
+  background: none; border: none; padding: 0;
+}
+.pw-toggle:hover { color: var(--brand); }
+.pw-strength { margin-top: 6px; }
+.pw-bar-track {
+  height: 3px; border-radius: 2px; background: var(--border); overflow: hidden; margin-bottom: 4px;
+}
+.pw-bar-fill { height: 100%; border-radius: 2px; width: 0%; transition: width .3s, background .3s; }
+.pw-hint { font-size: 10.5px; color: var(--txt3); }
+
+/* Divider */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* Agreement */
+.agree-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: #F7F6F3; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px;
+}
+.agree-row input[type="checkbox"] {
+  width: 16px; height: 16px; padding: 0; margin-top: 2px; flex-shrink: 0;
+  accent-color: var(--brand); border-radius: 4px; cursor: pointer;
+}
+.agree-txt { font-size: 12px; color: var(--txt2); line-height: 1.5; }
+.agree-txt a { color: var(--brand); font-weight: 600; text-decoration: none; }
+.agree-txt a:hover { color: var(--orange); }
+
+/* Submit button */
+.btn-submit {
+  width: 100%; padding: 13px;
+  background: var(--brand); color: #fff;
+  border: none; border-radius: 9px;
+  font-size: 14px; font-weight: 700; font-family: "DM Sans", sans-serif;
+  cursor: pointer; transition: all .18s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  letter-spacing: .2px;
+}
+.btn-submit:hover {
+  background: var(--orange); transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(229,88,0,.25);
+}
+.btn-submit i { font-size: 13px; }
+
+/* Flash alerts */
+.alert {
+  border-radius: 8px; font-size: 13px; padding: 10px 14px;
+  margin-bottom: 16px; border: none; border-left: 3px solid transparent;
+  display: flex; align-items: flex-start; gap: 8px;
+}
+.alert i { margin-top: 1px; flex-shrink: 0; }
+.alert-danger  { background: #FFF1F2; border-left-color: #DC2626; color: #7F1D1D; }
+.alert-success { background: #ECFDF5; border-left-color: #059669; color: #064E3B; }
+.alert-warning { background: #FFFBEB; border-left-color: #D97706; color: #78350F; }
+.alert-info    { background: #EFF6FF; border-left-color: #2563EB; color: #1E3A8A; }
+
+/* Validation hints */
+.fv { font-size: 10.5px; margin-top: 4px; display: none; }
+.fv.error { color: #DC2626; display: flex; align-items: center; gap: 4px; }
+.fv.ok    { color: #059669; display: flex; align-items: center; gap: 4px; }
+input.err { border-color: #FCA5A5 !important; background: #FFF5F5 !important; }
+input.good { border-color: #6EE7B7 !important; }
+
+/* ── RESPONSIVE ──────────────────────────────────── */
+@media (max-width: 780px) {
+  .card { flex-direction: column; }
+  .panel-left { width: 100%; min-width: unset; padding: 28px 24px 24px; }
+  .pl-stats, .pl-products { display: none; }
+  .panel-right { padding: 28px 24px 32px; }
+  .grid-2, .grid-3, .grid-2-1 { grid-template-columns: 1fr; }
+  .steps { gap: 4px; }
+  .step { padding: 5px 10px; font-size: 10.5px; }
+  .step-connector { min-width: 8px; }
+}
+@media (max-width: 480px) {
+  body { padding: 20px 12px 40px; }
+  .brand-tagline { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Brand Bar -->
+  <div class="brand-bar">
+    <a href="{{ url_for('auth.login') }}" class="brand-logo">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">ShopNest</div>
+        <div class="brand-tagline">Enterprise Retail Platform</div>
+      </div>
+    </a>
+    <div class="signin-link">Already a member? <a href="{{ url_for('auth.login') }}">Sign in</a></div>
+  </div>
+
+  <!-- Card -->
+  <div class="card">
+
+    <!-- LEFT PANEL -->
+    <div class="panel-left">
+      <div class="pl-glow"></div>
+      <div class="pl-dots"></div>
+
+      <div class="pl-header">
+        <div class="pl-eyebrow"><i class="fas fa-store"></i> Join ShopNest</div>
+        <div class="pl-title">Shop smarter,<br><em>ship faster</em></div>
+        <div class="pl-desc">Create your account and get access to thousands of products, real-time tracking, exclusive coupons, and seamless returns.</div>
+      </div>
+
+      <div class="pl-stats">
+        <div class="pl-stat">
+          <div class="pl-stat-icon"><i class="fas fa-box-open"></i></div>
+          <div>
+            <div class="pl-stat-label">Products available</div>
+            <div class="pl-stat-val">12,000+ items</div>
+          </div>
+        </div>
+        <div class="pl-stat">
+          <div class="pl-stat-icon"><i class="fas fa-truck-fast"></i></div>
+          <div>
+            <div class="pl-stat-label">Average delivery</div>
+            <div class="pl-stat-val">2–4 business days</div>
+          </div>
+        </div>
+        <div class="pl-stat">
+          <div class="pl-stat-icon"><i class="fas fa-rotate-left"></i></div>
+          <div>
+            <div class="pl-stat-label">Hassle-free returns</div>
+            <div class="pl-stat-val">7-day return policy</div>
+          </div>
+        </div>
+        <div class="pl-stat">
+          <div class="pl-stat-icon"><i class="fas fa-tag"></i></div>
+          <div>
+            <div class="pl-stat-label">Member discounts</div>
+            <div class="pl-stat-val">Up to 70% off</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pl-products">
+        <div class="pl-prod">
+          <img class="pl-prod-img" src="https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=120&auto=format&fit=crop" alt="">
+          <div class="pl-prod-name">Samsung S24</div>
+          <div class="pl-prod-price">₹79,999</div>
+        </div>
+        <div class="pl-prod">
+          <img class="pl-prod-img" src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=120&auto=format&fit=crop" alt="">
+          <div class="pl-prod-name">Nike Air Max</div>
+          <div class="pl-prod-price">₹12,999</div>
+        </div>
+        <div class="pl-prod">
+          <img class="pl-prod-img" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=120&auto=format&fit=crop" alt="">
+          <div class="pl-prod-name">Sony WH-1000</div>
+          <div class="pl-prod-price">₹29,999</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="panel-right">
+
+      <div class="form-eyebrow">New account</div>
+      <div class="form-title">Create your profile</div>
+      <div class="form-subtitle">Takes less than 2 minutes — free forever</div>
+
+      <!-- Step indicator -->
+      <div class="steps">
+        <div class="step active" id="step1pill">
+          <div class="step-num">1</div> Personal
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" id="step2pill">
+          <div class="step-num">2</div> Contact
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" id="step3pill">
+          <div class="step-num">3</div> Address
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" id="step4pill">
+          <div class="step-num">4</div> Security
+        </div>
+      </div>
+
+      <!-- Flash messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">
+          <i class="fas fa-{% if cat == 'danger' %}circle-exclamation{% elif cat == 'success' %}circle-check{% else %}circle-info{% endif %}"></i>
+          {{ msg }}
+        </div>
+        {% endfor %}{% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.signup') }}" id="signupForm" novalidate>
+
+        <!-- ── SECTION 1: PERSONAL ── -->
+        <div class="form-section" id="sec1">
+          <div class="section-head">
+            <div class="section-icon"><i class="fas fa-user"></i></div>
+            <div>
+              <div class="section-title">Personal Information</div>
+              <div class="section-sub">Your name and basic details</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="fg">
+              <label>Full Name <span class="req">*</span></label>
+              <div class="input-wrap">
+                <i class="input-icon fas fa-user"></i>
+                <input type="text" name="full_name" id="fullName" placeholder="e.g. Arjun Kumar" required autocomplete="name">
+              </div>
+              <div class="fv" id="fv-fullName"></div>
+            </div>
+            <div class="fg">
+              <label>Username <span class="req">*</span></label>
+              <div class="input-wrap">
+                <i class="input-icon fas fa-at"></i>
+                <input type="text" name="username" id="username" placeholder="min. 3 characters" required autocomplete="username" oninput="checkUsername(this)">
+              </div>
+              <div class="fv" id="fv-username"></div>
+            </div>
+            <div class="fg">
+              <label>Date of Birth <span class="opt">(optional)</span></label>
+              <div class="input-wrap">
+                <i class="input-icon fas fa-calendar"></i>
+                <input type="date" name="dob" id="dob" class="no-icon" style="padding-left:33px">
+              </div>
+            </div>
+            <div class="fg">
+              <label>Gender <span class="opt">(optional)</span></label>
+              <div class="input-wrap">
+                <i class="input-icon fas fa-venus-mars"></i>
+                <select name="gender" class="no-icon" style="padding-left:33px">
+                  <option value="">Prefer not to say</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Non-binary">Non-binary</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── SECTION 2: CONTACT ── -->
+        <div class="form-section" id="sec2">
+          <div class="section-head">
+            <div class="section-icon"><i class="fas fa-envelope"></i></div>
+            <div>
+              <div class="section-title">Contact Details</div>
+              <div class="section-sub">For order updates and notifications</div>
+            </div>
+          </div>
+
+          <div class="fg">
+            <label>Email Address <span class="req">*</span></label>
+            <div class="input-wrap">
+              <i class="input-icon fas fa-envelope"></i>
+              <input type="email" name="email" id="emailInput" placeholder="your@email.com" required autocomplete="email" oninput="checkEmail(this)">
+            </div>
+            <div class="fv" id="fv-email"></div>
+          </div>
+          <div class="fg">
+            <label>Mobile Number <span class="opt">(optional)</span></label>
+            <div class="input-wrap">
+              <i class="input-icon fas fa-mobile-screen"></i>
+              <input type="tel" name="phone" id="phone" placeholder="10-digit mobile number" autocomplete="tel" maxlength="15" oninput="checkPhone(this)">
+            </div>
+            <div class="fv" id="fv-phone"></div>
+          </div>
+        </div>
+
+        <!-- ── SECTION 3: ADDRESS ── -->
+        <div class="form-section" id="sec3">
+          <div class="section-head">
+            <div class="section-icon"><i class="fas fa-location-dot"></i></div>
+            <div>
+              <div class="section-title">Delivery Address <span style="font-weight:400;color:var(--txt3);font-size:11px;margin-left:6px">Optional — can add later</span></div>
+              <div class="section-sub">Saved as your default shipping address</div>
+            </div>
+          </div>
+
+          <div class="fg">
+            <label>Street / Flat / Building <span class="opt">(optional)</span></label>
+            <div class="input-wrap">
+              <i class="input-icon fas fa-house"></i>
+              <input type="text" name="address_line" placeholder="e.g. 304 Sector 15, Green Park">
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="fg">
+              <label>City <span class="opt">(optional)</span></label>
+              <div class="input-wrap">
+                <i class="input-icon fas fa-city"></i>
+                <input type="text" name="city" placeholder="e.g. Chennai">
+              </div>
+            </div>
+            <div class="fg">
+              <label>State <span class="opt">(optional)</span></label>
+              <div class="input-wrap">
+                <i class="input-icon fas fa-map"></i>
+                <select name="state" class="no-icon" style="padding-left:33px">
+                  <option value="">Select state</option>
+                  <option>Andhra Pradesh</option><option>Assam</option>
+                  <option>Bihar</option><option>Chhattisgarh</option>
+                  <option>Delhi</option><option>Goa</option>
+                  <option>Gujarat</option><option>Haryana</option>
+                  <option>Himachal Pradesh</option><option>Jharkhand</option>
+                  <option>Karnataka</option><option>Kerala</option>
+                  <option>Madhya Pradesh</option><option>Maharashtra</option>
+                  <option>Manipur</option><option>Meghalaya</option>
+                  <option>Odisha</option><option>Punjab</option>
+                  <option>Rajasthan</option><option>Sikkim</option>
+                  <option>Tamil Nadu</option><option>Telangana</option>
+                  <option>Uttar Pradesh</option><option>Uttarakhand</option>
+                  <option>West Bengal</option>
+                </select>
+              </div>
+            </div>
+            <div class="fg">
+              <label>Pincode <span class="opt">(optional)</span></label>
+              <div class="input-wrap">
+                <i class="input-icon fas fa-hashtag"></i>
+                <input type="text" name="pincode" placeholder="6-digit PIN" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── SECTION 4: SECURITY ── -->
+        <div class="form-section" id="sec4">
+          <div class="section-head">
+            <div class="section-icon"><i class="fas fa-lock"></i></div>
+            <div>
+              <div class="section-title">Account Security</div>
+              <div class="section-sub">Choose a strong password</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="fg">
+              <label>Password <span class="req">*</span></label>
+              <div class="input-wrap pw-wrap">
+                <i class="input-icon fas fa-lock"></i>
+                <input type="password" name="password" id="pwInput" placeholder="Min. 6 characters" required autocomplete="new-password" oninput="checkStrength(this)">
+                <button type="button" class="pw-toggle" onclick="togglePw('pwInput',this)"><i class="fas fa-eye"></i></button>
+              </div>
+              <div class="pw-strength">
+                <div class="pw-bar-track"><div class="pw-bar-fill" id="pwBar"></div></div>
+                <div class="pw-hint" id="pwHint">Enter a password</div>
+              </div>
+            </div>
+            <div class="fg">
+              <label>Confirm Password <span class="req">*</span></label>
+              <div class="input-wrap pw-wrap">
+                <i class="input-icon fas fa-lock"></i>
+                <input type="password" name="password_confirm" id="pwConfirm" placeholder="Repeat password" required autocomplete="new-password" oninput="checkMatch(this)">
+                <button type="button" class="pw-toggle" onclick="togglePw('pwConfirm',this)"><i class="fas fa-eye"></i></button>
+              </div>
+              <div class="fv" id="fv-pwConfirm"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agreement -->
+        <div class="agree-row">
+          <input type="checkbox" id="agreeCheck" required>
+          <div class="agree-txt">
+            By creating an account you agree to ShopNest's
+            <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+            We'll send order updates and offers to your email —
+            you can unsubscribe at any time.
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">
+          <i class="fas fa-user-plus"></i> Create My Account
+        </button>
+
+      </form>
+
+    </div><!-- /panel-right -->
+  </div><!-- /card -->
+</div><!-- /page -->
+
+<script>
+(function() {
+  // ── CSRF injection ──────────────────────────────
+  var token = document.querySelector('meta[name="csrf-token"]');
+  if (token) {
+    document.querySelectorAll('form').forEach(function(form) {
+      if (form.method.toLowerCase() !== 'post') return;
+      if (form.querySelector('input[name="csrf_token"]')) return;
+      var input = document.createElement('input');
+      input.type = 'hidden'; input.name = 'csrf_token'; input.value = token.content;
+      form.appendChild(input);
+    });
+  }
+})();
+
+// ── Step pill highlight on scroll ──────────────────
+function updateSteps() {
+  var secs = ['sec1','sec2','sec3','sec4'];
+  var pills = ['step1pill','step2pill','step3pill','step4pill'];
+  var scrollY = document.querySelector('.panel-right').scrollTop;
+  var active = 0;
+  secs.forEach(function(id, i) {
+    var el = document.getElementById(id);
+    if (el && el.offsetTop <= scrollY + 100) active = i;
+  });
+  pills.forEach(function(id, i) {
+    var p = document.getElementById(id);
+    p.className = 'step ' + (i < active ? 'done' : i === active ? 'active' : '');
+    if (i < active) p.querySelector('.step-num').innerHTML = '<i class="fas fa-check" style="font-size:8px"></i>';
+    else p.querySelector('.step-num').textContent = i + 1;
+  });
+}
+document.querySelector('.panel-right').addEventListener('scroll', updateSteps);
+
+// ── Toggle password visibility ──────────────────────
+function togglePw(id, btn) {
+  var inp = document.getElementById(id);
+  var showing = inp.type === 'text';
+  inp.type = showing ? 'password' : 'text';
+  btn.innerHTML = '<i class="fas fa-' + (showing ? 'eye' : 'eye-slash') + '"></i>';
+}
+
+// ── Password strength ───────────────────────────────
+function checkStrength(inp) {
+  var v = inp.value;
+  var score = 0;
+  if (v.length >= 6)  score++;
+  if (v.length >= 10) score++;
+  if (/[A-Z]/.test(v)) score++;
+  if (/[0-9]/.test(v)) score++;
+  if (/[^A-Za-z0-9]/.test(v)) score++;
+  var bar = document.getElementById('pwBar');
+  var hint = document.getElementById('pwHint');
+  var colors = ['#DC2626','#E55800','#D97706','#059669','#007600'];
+  var labels = ['Very weak','Weak','Fair','Strong','Very strong'];
+  var widths = [20, 40, 60, 80, 100];
+  if (!v) { bar.style.width='0%'; hint.textContent='Enter a password'; hint.style.color=''; return; }
+  var idx = Math.min(score - 1, 4);
+  bar.style.width = widths[idx] + '%';
+  bar.style.background = colors[idx];
+  hint.textContent = labels[idx];
+  hint.style.color = colors[idx];
+}
+
+// ── Password match ──────────────────────────────────
+function checkMatch(inp) {
+  var pw = document.getElementById('pwInput').value;
+  var fv = document.getElementById('fv-pwConfirm');
+  if (!inp.value) { fv.className='fv'; fv.textContent=''; inp.className=''; return; }
+  if (inp.value === pw) {
+    fv.className = 'fv ok'; fv.innerHTML = '<i class="fas fa-check"></i> Passwords match';
+    inp.className = 'good';
+  } else {
+    fv.className = 'fv error'; fv.innerHTML = '<i class="fas fa-times"></i> Passwords do not match';
+    inp.className = 'err';
+  }
+}
+
+// ── Email validation ─────────────────────────────────
+function checkEmail(inp) {
+  var fv = document.getElementById('fv-email');
+  if (!inp.value) { fv.className='fv'; inp.className=''; return; }
+  var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inp.value);
+  if (ok) {
+    fv.className='fv ok'; fv.innerHTML='<i class="fas fa-check"></i> Looks good';
+    inp.className='good';
+  } else {
+    fv.className='fv error'; fv.innerHTML='<i class="fas fa-times"></i> Please enter a valid email';
+    inp.className='err';
+  }
+}
+
+// ── Username validation ───────────────────────────────
+function checkUsername(inp) {
+  var fv = document.getElementById('fv-username');
+  if (!inp.value) { fv.className='fv'; inp.className=''; return; }
+  if (inp.value.length < 3) {
+    fv.className='fv error'; fv.innerHTML='<i class="fas fa-times"></i> At least 3 characters required';
+    inp.className='err';
+  } else if (/[^a-zA-Z0-9_.]/.test(inp.value)) {
+    fv.className='fv error'; fv.innerHTML='<i class="fas fa-times"></i> Only letters, numbers, _ and . allowed';
+    inp.className='err';
+  } else {
+    fv.className='fv ok'; fv.innerHTML='<i class="fas fa-check"></i> Username available';
+    inp.className='good';
+  }
+}
+
+// ── Phone validation ──────────────────────────────────
+function checkPhone(inp) {
+  var fv = document.getElementById('fv-phone');
+  if (!inp.value) { fv.className='fv'; inp.className=''; return; }
+  var digits = inp.value.replace(/\D/g,'');
+  if (digits.length >= 10) {
+    fv.className='fv ok'; fv.innerHTML='<i class="fas fa-check"></i> Valid mobile number';
+    inp.className='good';
+  } else {
+    fv.className='fv error'; fv.innerHTML='<i class="fas fa-times"></i> Enter 10-digit mobile number';
+    inp.className='err';
+  }
+}
+
+// ── Form submit guard ─────────────────────────────────
+document.getElementById('signupForm').addEventListener('submit', function(e) {
+  var ok = true;
+  var name = document.getElementById('fullName');
+  var user = document.getElementById('username');
+  var email = document.getElementById('emailInput');
+  var pw = document.getElementById('pwInput');
+  var pwc = document.getElementById('pwConfirm');
+  var agree = document.getElementById('agreeCheck');
+
+  if (!name.value.trim()) { name.className='err'; ok=false; }
+  if (!user.value.trim() || user.value.length < 3) { user.className='err'; ok=false; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) { email.className='err'; ok=false; }
+  if (pw.value.length < 6) { pw.className='err'; ok=false; }
+  if (pw.value !== pwc.value) { pwc.className='err'; ok=false; }
+  if (!agree.checked) {
+    agree.style.outline='2px solid #DC2626'; ok=false;
+  } else {
+    agree.style.outline='';
+  }
+
+  if (!ok) {
+    e.preventDefault();
+    var firstErr = document.querySelector('input.err');
+    if (firstErr) firstErr.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+});
+</script>
+</body>
+</html>

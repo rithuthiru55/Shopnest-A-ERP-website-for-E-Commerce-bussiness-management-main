@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Payment Successful – ShopNest ERP{% endblock %}
+{% block page_title %}Payment Confirmation{% endblock %}
+{% block content %}
+
+<div style="max-width:640px;margin:0 auto">
+
+ <!-- Success Banner -->
+ <div style="background:linear-gradient(135deg,#059669,#10B981);border-radius:18px;padding:32px;text-align:center;margin-bottom:24px;position:relative;overflow:hidden">
+ <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.07)"></div>
+ <div style="width:64px;height:64px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;backdrop-filter:blur(10px)">
+ 
+ </div>
+ <div style="font-size:24px;font-weight:800;color:#fff;margin-bottom:6px">Payment Successful! 🎉</div>
+ <div style="font-size:14px;color:rgba(255,255,255,0.85)">
+ Your order has been confirmed and is being processed.
+ </div>
+ {% if payment %}
+ <div style="margin-top:16px;background:rgba(255,255,255,0.15);border-radius:10px;padding:10px 20px;display:inline-block">
+ <div style="font-size:12px;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:1px">Transaction ID</div>
+ <div style="font-weight:800;color:#fff;font-family:'JetBrains Mono',monospace;letter-spacing:1px">{{ payment.txn_id }}</div>
+ </div>
+ {% endif %}
+ </div>
+
+ <!-- Order & Payment Details -->
+ <div class="card mb-3">
+ <div class="card-header">Order Details</div>
+ <div class="card-body p-0">
+ <table class="table mb-0">
+ <tbody>
+ <tr><td style="color:var(--txt-2);width:40%">Order #</td><td><strong>#{{ order.id }}</strong></td></tr>
+ <tr><td style="color:var(--txt-2)">Product</td><td>{{ order.product_name }}</td></tr>
+ <tr><td style="color:var(--txt-2)">Quantity</td><td>{{ order.quantity }}</td></tr>
+ <tr><td style="color:var(--txt-2)">Amount Paid</td><td><strong style="color:var(--brand);font-size:17px">${{ "%.2f"|format(order.total_amount) }}</strong></td></tr>
+ {% if payment %}
+ <tr><td style="color:var(--txt-2)">Payment Method</td>
+ <td>
+ {% if payment.payment_method == 'card' %}Credit/Debit Card
+ {% elif payment.payment_method == 'upi' %}UPI
+ {% elif payment.payment_method == 'netbanking' %}Net Banking
+ {% elif payment.payment_method == 'wallet' %}Digital Wallet
+ {% elif payment.payment_method == 'cod' %}Cash on Delivery
+ {% else %}{{ payment.payment_method }}{% endif %}
+ </td>
+ </tr>
+ <tr><td style="color:var(--txt-2)">Paid On</td><td>{{ payment.created_at[:16] if payment.created_at else '—' }}</td></tr>
+ {% endif %}
+ <tr><td style="color:var(--txt-2)">Order Status</td>
+ <td><span class="badge st-shipped">{{ order.status }}</span></td></tr>
+ {% if order.delivery_address %}
+ <tr><td style="color:var(--txt-2)">Delivery To</td><td>{{ order.delivery_address }}</td></tr>
+ {% endif %}
+ </tbody>
+ </table>
+ </div>
+ </div>
+
+ {% if invoice %}
+ <div class="card mb-3">
+ <div class="card-body d-flex align-items-center justify-content-between p-3">
+ <div>
+ 
+ <strong>Invoice Generated: {{ invoice.invoice_number }}</strong>
+ <div style="font-size:12px;color:var(--txt-3);margin-top:2px">Your invoice is ready to download</div>
+ </div>
+ <a href="{{ url_for('invoices.view_invoice', invoice_id=invoice.id) }}" class="btn btn-sm btn-outline-primary">
+ View Invoice
+ </a>
+ </div>
+ </div>
+ {% endif %}
+
+ <!-- Action Buttons -->
+ <div class="d-flex gap-2 flex-wrap">
+ <a href="{{ url_for('orders.list_orders') }}" class="btn btn-primary flex-fill">
+ My Orders
+ </a>
+ <a href="{{ url_for('inventory.store') }}" class="btn btn-outline-secondary flex-fill">
+ Continue Shopping
+ </a>
+ {% if invoice %}
+ <a href="{{ url_for('invoices.download_invoice', invoice_id=invoice.id) }}" class="btn btn-outline-secondary">
+ PDF
+ </a>
+ {% endif %}
+ </div>
+
+</div>
+{% endblock %}

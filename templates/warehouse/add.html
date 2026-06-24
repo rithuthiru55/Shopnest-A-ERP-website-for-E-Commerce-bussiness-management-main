@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Add Warehouse – ShopNest ERP{% endblock %}
+{% block page_title %}Add Warehouse{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">Add New Warehouse</div><div class="page-sub">Register a new storage location</div></div>
+ <a href="{{ url_for('warehouse.list_warehouses') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+</div>
+<div class="row"><div class="col-md-7">
+<div class="card">
+ <div class="card-body">
+ <form method="POST">
+ <div class="row g-3">
+ <div class="col-12">
+ <label class="form-label">Warehouse Name <span class="text-danger">*</span></label>
+ <input type="text" name="name" class="form-control" required placeholder="e.g. North Hub Warehouse">
+ </div>
+ <div class="col-12">
+ <label class="form-label">Address / Location</label>
+ <input type="text" name="location" class="form-control" placeholder="Street address">
+ </div>
+ <div class="col-md-6">
+ <label class="form-label">City</label>
+ <input type="text" name="city" class="form-control" placeholder="City">
+ </div>
+ <div class="col-md-6">
+ <label class="form-label">State</label>
+ <input type="text" name="state" class="form-control" placeholder="State">
+ </div>
+ <div class="col-md-6">
+ <label class="form-label">Manager Name</label>
+ <input type="text" name="manager_name" class="form-control" placeholder="Warehouse manager">
+ </div>
+ <div class="col-md-6">
+ <label class="form-label">Phone</label>
+ <input type="text" name="phone" class="form-control" placeholder="+91 98765 43210">
+ </div>
+ <div class="col-12 d-flex gap-2 justify-content-end">
+ <a href="{{ url_for('warehouse.list_warehouses') }}" class="btn btn-secondary btn-sm">Cancel</a>
+ <button type="submit" class="btn btn-primary btn-sm">Create Warehouse</button>
+ </div>
+ </div>
+ </form>
+ </div>
+</div>
+</div></div>
+{% endblock %}

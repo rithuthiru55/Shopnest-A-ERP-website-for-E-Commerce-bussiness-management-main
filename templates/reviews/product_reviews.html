@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Reviews – {{ product.product_name }}{% endblock %}
+{% block page_title %}Product Reviews{% endblock %}
+{% block content %}
+
+<div class="page-header">
+ <div>
+ <div class="page-title">{{ product.product_name }}</div>
+ <div class="page-sub">Customer Reviews</div>
+ </div>
+ <a href="{{ url_for('inventory.store') }}" class="btn btn-sm btn-outline-secondary">
+ Back to Store
+ </a>
+</div>
+
+<div class="row g-3">
+ <!-- Rating Summary -->
+ <div class="col-md-4">
+ <div class="card text-center mb-3">
+ <div class="card-body p-4">
+ <div style="font-size:56px;font-weight:800;color:var(--brand);line-height:1">
+ {{ "%.1f"|format(avg_rating.avg or 0) }}
+ </div>
+ <div style="margin:8px 0">
+ {% for i in range(1,6) %}
+ 
+ {% endfor %}
+ </div>
+ <div style="font-size:13px;color:var(--txt-3)">{{ avg_rating.count }} review{{ 's' if avg_rating.count != 1 }}</div>
+ </div>
+ </div>
+
+ <!-- Write Review Form -->
+ {% if session.role == 'User' %}
+ <div class="card">
+ <div class="card-header">Write a Review</div>
+ <div class="card-body">
+ <form method="POST" action="{{ url_for('reviews.add_review', product_id=product.id) }}">
+ <div class="mb-2">
+ <label class="form-label" style="font-size:13px">Rating *</label>
+ <div id="starRating" class="d-flex gap-1">
+ {% for i in range(1,6) %}
+ 
+ {% endfor %}
+ </div>
+ <input type="hidden" name="rating" id="ratingInput" value="5">
+ </div>
+ <div class="mb-2">
+ <label class="form-label" style="font-size:13px">Title</label>
+ <input type="text" name="title" class="form-control form-control-sm" placeholder="Summary of your review">
+ </div>
+ <div class="mb-2">
+ <label class="form-label" style="font-size:13px">Review</label>
+ <textarea name="body" class="form-control form-control-sm" rows="3" placeholder="Share your experience…"></textarea>
+ </div>
+ <button type="submit" class="btn btn-primary btn-sm w-100">Submit Review</button>
+ </form>
+ </div>
+ </div>
+ {% endif %}
+ </div>
+
+ <!-- Reviews List -->
+ <div class="col-md-8">
+ <div class="card">
+ <div class="card-header">All Reviews</div>
+ <div class="card-body p-0">
+ {% if reviews %}
+ {% for r in reviews %}
+ <div class="p-3 border-bottom">
+ <div class="d-flex justify-content-between align-items-start">
+ <div>
+ <div class="d-flex align-items-center gap-2 mb-1">
+ <div class="av" style="font-size:11px;width:28px;height:28px">{{ r.full_name[:1]|upper }}</div>
+ <strong style="font-size:14px">{{ r.full_name }}</strong>
+ </div>
+ <div style="margin-bottom:4px">
+ {% for i in range(1,6) %}
+ 
+ {% endfor %}
+ </div>
+ {% if r.title %}
+ <div style="font-weight:700;margin-bottom:4px">{{ r.title }}</div>
+ {% endif %}
+ {% if r.comment %}
+ <div style="font-size:13px;color:var(--txt-2)">{{ r.comment }}</div>
+ {% endif %}
+ <div style="font-size:11px;color:var(--txt-3);margin-top:6px">{{ r.created_at[:10] if r.created_at else '' }}</div>
+ </div>
+ {% if session.user_id == r.user_id or session.role == 'Admin' %}
+ <form method="POST" action="{{ url_for('reviews.delete_review', review_id=r.id) }}"
+ onsubmit="return confirm('Delete this review?')">
+ <button type="submit" class="btn btn-sm btn-outline-danger" style="font-size:11px">
+ 
+ </button>
+ </form>
+ {% endif %}
+ </div>
+ </div>
+ {% endfor %}
+ {% else %}
+ <div style="text-align:center;padding:40px;color:var(--txt-3)">
+ 
+ <div>No reviews yet. Be the first to review!</div>
+ </div>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+function setRating(val) {
+ document.getElementById('ratingInput').value = val;
+ document.querySelectorAll('.star-btn').forEach((s, i) => {
+ s.style.color = i < val ? '#F59E0B' : '#E5E7EB';
+ });
+}
+setRating(5);
+</script>
+{% endblock %}

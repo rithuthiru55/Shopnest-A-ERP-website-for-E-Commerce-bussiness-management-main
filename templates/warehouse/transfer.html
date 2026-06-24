@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Stock Transfer – ShopNest ERP{% endblock %}
+{% block page_title %}Stock Transfer{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">Stock Transfer</div><div class="page-sub">Move inventory between warehouses</div></div>
+ <a href="{{ url_for('warehouse.list_warehouses') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+</div>
+
+<div class="row g-4">
+ <div class="col-md-5">
+ <div class="card">
+ <div class="card-header">New Transfer</div>
+ <div class="card-body">
+ <form method="POST">
+ <div class="mb-3">
+ <label class="form-label">From Warehouse</label>
+ <select name="from_warehouse_id" class="form-select" required>
+ <option value="">Select source…</option>
+ {% for w in warehouses %}
+ <option value="{{ w.id }}">{{ w.name }} ({{ w.city }})</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div class="text-center mb-3"></div>
+ <div class="mb-3">
+ <label class="form-label">To Warehouse</label>
+ <select name="to_warehouse_id" class="form-select" required>
+ <option value="">Select destination…</option>
+ {% for w in warehouses %}
+ <option value="{{ w.id }}">{{ w.name }} ({{ w.city }})</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div class="mb-3">
+ <label class="form-label">Product</label>
+ <select name="product_id" class="form-select" required>
+ <option value="">Select product…</option>
+ {% for p in products %}
+ <option value="{{ p.id }}">{{ p.product_name }}{% if p.sku %} ({{ p.sku }}){% endif %}</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div class="mb-3">
+ <label class="form-label">Quantity</label>
+ <input type="number" name="quantity" class="form-control" min="1" required placeholder="Units to transfer">
+ </div>
+ <div class="mb-3">
+ <label class="form-label">Notes</label>
+ <textarea name="notes" class="form-control" rows="2" placeholder="Optional notes…"></textarea>
+ </div>
+ <button type="submit" class="btn btn-primary w-100">Execute Transfer</button>
+ </form>
+ </div>
+ </div>
+ </div>
+
+ <div class="col-md-7">
+ <div class="card">
+ <div class="card-header">Recent Transfers</div>
+ <div class="card-body p-0">
+ <div class="table-responsive">
+ <table class="table mb-0">
+ <thead><tr><th>Product</th><th>From → To</th><th>Qty</th><th>Status</th><th>Date</th></tr></thead>
+ <tbody>
+ {% for t in transfers %}
+ <tr>
+ <td style="font-weight:600;font-size:13px">{{ t.product_name }}</td>
+ <td style="font-size:12px;color:var(--txt-2)">{{ t.from_name }} → {{ t.to_name }}</td>
+ <td><span class="badge" style="background:rgba(99,102,241,0.1);color:#4f46e5">{{ t.quantity }}</span></td>
+ <td><span class="badge" style="background:rgba(34,197,94,0.1);color:#16a34a">{{ t.status }}</span></td>
+ <td style="font-size:12px;color:var(--txt-3)">{{ t.created_at[:10] }}</td>
+ </tr>
+ {% else %}
+ <tr><td colspan="5"><div class="empty-st py-4"><div class="empty-title">No transfers yet</div></div></td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+ </div>
+</div>
+{% endblock %}

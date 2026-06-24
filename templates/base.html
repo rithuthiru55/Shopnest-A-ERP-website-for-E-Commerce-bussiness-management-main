@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ShopNest ERP{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+  <style>
+    :root {
+      --brand:        #1A1A2E;
+      --brand-2:      #16213E;
+      --accent:       #C9A96E;
+      --accent-light: rgba(201,169,110,.12);
+      --accent-glow:  rgba(201,169,110,.3);
+      --bg:           #F7F6F3;
+      --surface:      #FFFFFF;
+      --surface-2:    #FAFAF8;
+      --surface-3:    #F2F1EE;
+      --sb-bg:        #FFFFFF;
+      --sb-border:    #EBEBEB;
+      --sb-text:      #000000;
+      --sb-active:    #1A1A2E;
+      --sb-w:         242px;
+      --txt:          #1A1A2E;
+      --txt-2:        #4A4A5A;
+      --txt-3:        #000000;
+      --border:       #E8E8E8;
+      --border-2:     #F0F0F0;
+      --radius-sm:    5px;
+      --radius:       8px;
+      --radius-lg:    12px;
+      --radius-xl:    18px;
+      --shadow-xs:    0 1px 3px rgba(0,0,0,.04);
+      --shadow-sm:    0 2px 8px rgba(0,0,0,.06);
+      --shadow:       0 4px 16px rgba(0,0,0,.08);
+      --shadow-lg:    0 8px 32px rgba(0,0,0,.1);
+      --transition:   all .18s cubic-bezier(.4,0,.2,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: "DM Sans", system-ui, sans-serif; background: var(--bg); color: var(--txt); font-size: 13.5px; display: flex; overflow: hidden; -webkit-font-smoothing: antialiased; }
+    ::selection { background: var(--accent-light); color: var(--brand); }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #DDD; border-radius: 4px; }
+
+    /* SIDEBAR */
+    .sb { width: var(--sb-w); min-width: var(--sb-w); height: 100vh; background: var(--sb-bg); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 500; border-right: 1px solid var(--sb-border); }
+    .sb-brand { padding: 22px 18px 18px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-2); }
+    .sb-logo { width: 34px; height: 34px; border-radius: var(--radius); background: var(--brand); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sb-logo svg { width: 16px; height: 16px; }
+    .sb-title { font-size: 15px; font-weight: 700; color: var(--txt); letter-spacing: -.3px; }
+    .sb-sub { font-size: 9px; color: var(--txt-3); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
+    .sb-nav { flex: 1; overflow-y: auto; padding: 10px 0 12px; scrollbar-width: thin; scrollbar-color: #EEE transparent; }
+    .sb-sec { padding: 16px 18px 5px; font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.8px; color: var(--txt-3); }
+    .sb a { display: flex; align-items: center; gap: 9px; padding: 7px 10px; margin: 1px 8px; border-radius: var(--radius); color: var(--sb-text); text-decoration: none; font-size: 13px; font-weight: 500; transition: var(--transition); }
+    .sb a:hover { color: var(--txt); background: var(--surface-3); }
+    .sb a.active { background: var(--brand); color: #fff; }
+    .sb-ico { width: 26px; height: 26px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sb-ico svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .sb a .sb-ico { opacity: 0.6; }
+    .sb a:hover .sb-ico { opacity: 0.9; }
+    .sb a.active .sb-ico { opacity: 1; }
+    .sb a.active .sb-ico svg { stroke: var(--accent); }
+    .sb-foot { padding: 12px; border-top: 1px solid var(--border-2); }
+    .sb-user { display: flex; align-items: center; gap: 9px; }
+    .sb-av { width: 32px; height: 32px; border-radius: 50%; background: var(--brand); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+    .sb-uname { font-size: 12.5px; font-weight: 600; color: var(--txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-urole { font-size: 10px; color: var(--txt-3); margin-top: 1px; }
+    .sb-out { margin-left: auto; width: 28px; height: 28px; border-radius: var(--radius-sm); background: var(--surface-3); display: flex; align-items: center; justify-content: center; color: var(--txt-3); text-decoration: none; transition: var(--transition); flex-shrink: 0; }
+    .sb-out:hover { background: #FDECEA; color: #C0392B; }
+    .sb-out svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+    /* LAYOUT */
+    .main { margin-left: var(--sb-w); width: calc(100vw - var(--sb-w)); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* TOPBAR */
+    .topbar { height: 56px; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .tb-crumb { display: flex; align-items: center; gap: 8px; }
+    .tb-sep { color: var(--border); font-size: 16px; }
+    .tb-pg { font-size: 14px; font-weight: 600; color: var(--txt); letter-spacing: -.2px; }
+    .tb-right { display: flex; align-items: center; gap: 8px; }
+    .tb-btn { width: 36px; height: 36px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); display: flex; align-items: center; justify-content: center; color: var(--txt-3); text-decoration: none; cursor: pointer; transition: var(--transition); position: relative; }
+    .tb-btn:hover { border-color: var(--accent); color: var(--brand); background: var(--accent-light); }
+    .tb-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .tb-divider { width: 1px; height: 22px; background: var(--border); }
+    .tb-pill { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 30px; cursor: pointer; transition: var(--transition); }
+    .tb-pill:hover { border-color: var(--accent); }
+    .tb-av { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: var(--accent); }
+    .tb-name { font-size: 12.5px; font-weight: 600; color: var(--txt); }
+    .tb-role-chip { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: .4px; }
+    .tc-admin    { background: rgba(26,26,46,.08);   color: var(--brand); }
+    .tc-manager  { background: rgba(22,163,74,.08);  color: #16A34A; }
+    .tc-employee { background: rgba(37,99,235,.08);  color: #2563EB; }
+    .tc-user     { background: rgba(107,114,128,.08);color: #6B7280; }
+    .tb-logout { display: flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--radius); background: transparent; color: var(--txt-3); border: 1px solid var(--border); text-decoration: none; font-size: 12.5px; font-weight: 500; transition: var(--transition); }
+    .tb-logout svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .tb-logout:hover { background: #FDECEA; color: #C0392B; border-color: rgba(192,57,43,.2); }
+
+    /* CONTENT */
+    .content { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 24px 26px 36px; }
+
+    /* CARDS */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); overflow: hidden; transition: var(--transition); }
+    .card:hover { box-shadow: var(--shadow-sm); }
+    .card-header { background: var(--surface); border-bottom: 1px solid var(--border-2); padding: 14px 18px; font-weight: 600; font-size: 13.5px; display: flex; align-items: center; gap: 8px; color: var(--txt); }
+    .card-header svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; opacity: 0.6; }
+    .card-body { padding: 18px; }
+    .card-footer { background: var(--surface-2); border-top: 1px solid var(--border-2); padding: 11px 18px; }
+
+    /* KPI */
+    .kpi { border-radius: var(--radius-lg); padding: 22px 22px 18px; position: relative; overflow: hidden; min-height: 116px; display: flex; flex-direction: column; justify-content: space-between; transition: transform .2s ease, box-shadow .2s ease; border: 1px solid transparent; }
+    .kpi:hover { transform: translateY(-2px); }
+    .kpi-lbl  { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px; opacity: .65; }
+    .kpi-val  { font-size: 30px; font-weight: 700; letter-spacing: -.8px; line-height: 1; margin-top: 8px; font-family: "DM Serif Display", serif; }
+    .kpi-value { font-size: 30px; font-weight: 700; letter-spacing: -.8px; line-height: 1; margin-top: 8px; font-family: "DM Serif Display", serif; }
+    .kpi-foot { font-size: 11px; font-weight: 500; margin-top: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; opacity: .65; }
+    .kpi-foot:hover { opacity: 1; }
+    .kpi-sub  { font-size: 11px; font-weight: 500; margin-top: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; opacity: .65; }
+    .kpi-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px; opacity: .65; }
+    .kpi-blue   { background: #EEF2FF; color: #1E3A8A; border-color: #C7D2FE; }
+    .kpi-green  { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
+    .kpi-purple { background: #F5F3FF; color: #4C1D95; border-color: #DDD6FE; }
+    .kpi-amber  { background: #FFFBEB; color: #78350F; border-color: #FDE68A; }
+    .kpi-rose   { background: #FFF1F2; color: #881337; border-color: #FECDD3; }
+    .kpi-cyan   { background: #ECFEFF; color: #164E63; border-color: #A5F3FC; }
+    .kpi-teal   { background: #F0FDFA; color: #134E4A; border-color: #99F6E4; }
+    .kpi-orange { background: #FFF7ED; color: #7C2D12; border-color: #FED7AA; }
+    .kpi-neon   { background: #F0F9FF; color: #0C4A6E; border-color: #BAE6FD; }
+    .kpi-pink   { background: #FDF2F8; color: #831843; border-color: #F9A8D4; }
+
+    /* TABLES */
+    .table { font-size: 13px; margin: 0; }
+    .table thead th { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px; color: var(--txt-3); background: var(--surface-2); border-bottom: 1px solid var(--border) !important; padding: 10px 16px; white-space: nowrap; }
+    .table tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border-2); vertical-align: middle; }
+    .table tbody tr:last-child td { border-bottom: none; }
+    .table tbody tr { transition: background .12s; }
+    .table tbody tr:hover td { background: var(--surface-2); }
+
+    /* BADGES */
+    .badge { font-weight: 600; font-size: 10.5px; padding: 3px 9px; border-radius: 20px; }
+    .st-pending    { background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; }
+    .st-completed  { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+    .st-delivered  { background: #ECFEFF; color: #164E63; border: 1px solid #A5F3FC; }
+    .st-cancelled  { background: #FFF1F2; color: #881337; border: 1px solid #FECDD3; }
+    .st-shipped    { background: #EEF2FF; color: #1E3A8A; border: 1px solid #C7D2FE; }
+    .st-processing { background: #FFF7ED; color: #7C2D12; border: 1px solid #FED7AA; }
+    .st-instock    { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+    .st-lowstock   { background: #FFFBEB; color: #78350F; border: 1px solid #FDE68A; }
+    .st-outstock   { background: #FFF1F2; color: #881337; border: 1px solid #FECDD3; }
+
+    /* FORMS */
+    .form-control, .form-select { border: 1.5px solid var(--border); border-radius: var(--radius); padding: 9px 14px; font-size: 13.5px; color: var(--txt); font-family: inherit; background: var(--surface); transition: border-color .15s, box-shadow .15s; }
+    .form-control:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); outline: none; }
+    .form-control::placeholder { color: var(--txt-3); }
+    .form-label { font-size: 12.5px; font-weight: 600; color: var(--txt-2); margin-bottom: 5px; }
+
+    /* BUTTONS */
+    .btn { font-weight: 600; font-size: 13px; border-radius: var(--radius); padding: 8px 16px; font-family: inherit; transition: var(--transition); display: inline-flex; align-items: center; gap: 6px; }
+    .btn:active { transform: scale(.97); }
+    .btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; }
+    .btn-sm { padding: 6px 13px; font-size: 12.5px; border-radius: var(--radius-sm); gap: 5px; }
+    .btn-sm svg { width: 12px; height: 12px; }
+    .btn-xs { padding: 3px 9px; font-size: 11px; border-radius: 5px; gap: 4px; }
+    .btn-xs svg { width: 11px; height: 11px; }
+    .btn-primary { background: var(--brand); border: none; color: #fff; }
+    .btn-primary:hover { background: #0F0F1E; transform: translateY(-1px); color: #fff; }
+    .btn-success { background: #059669; border: none; color: #fff; }
+    .btn-success:hover { background: #047857; color: #fff; transform: translateY(-1px); }
+    .btn-danger  { background: #DC2626; border: none; color: #fff; }
+    .btn-danger:hover { background: #B91C1C; color: #fff; transform: translateY(-1px); }
+    .btn-warning { background: #D97706; border: none; color: #fff; }
+    .btn-warning:hover { background: #B45309; color: #fff; transform: translateY(-1px); }
+    .btn-info    { background: #0891B2; border: none; color: #fff; }
+    .btn-info:hover { background: #0E7490; color: #fff; transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface); border: 1.5px solid var(--border); color: var(--txt-2); }
+    .btn-secondary:hover { background: var(--surface-3); color: var(--txt); }
+    .btn-outline-primary  { border: 1.5px solid var(--brand); color: var(--brand); background: transparent; }
+    .btn-outline-primary:hover  { background: var(--brand); color: #fff; }
+    .btn-outline-secondary { border: 1.5px solid var(--border); color: var(--txt-2); background: var(--surface); }
+    .btn-outline-secondary:hover { background: var(--surface-3); color: var(--txt); }
+    .btn-outline-success  { border: 1.5px solid rgba(5,150,105,.3); color: #059669; background: #fff; }
+    .btn-outline-success:hover  { background: #059669; color: #fff; }
+    .btn-outline-danger   { border: 1.5px solid rgba(220,38,38,.3); color: #DC2626; background: #fff; }
+    .btn-outline-danger:hover   { background: #DC2626; color: #fff; }
+    .btn-outline-info     { border: 1.5px solid rgba(8,145,178,.3); color: #0891B2; background: #fff; }
+    .btn-outline-info:hover     { background: #0891B2; color: #fff; }
+    .btn-outline-warning  { border: 1.5px solid rgba(217,119,6,.3); color: #D97706; background: #fff; }
+    .btn-outline-warning:hover  { background: #D97706; color: #fff; }
+
+    /* ACTION BUTTONS */
+    .act { width: 30px; height: 30px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); display: flex; align-items: center; justify-content: center; cursor: pointer; text-decoration: none; transition: var(--transition); color: var(--txt-3); }
+    .act svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .act:hover       { border-color: #C5C9D0; background: var(--surface-3); color: var(--txt-2); }
+    .act-del:hover   { border-color: rgba(220,38,38,.3);  background: #FFF1F2;  color: #DC2626; }
+    .act-edit:hover  { border-color: rgba(37,99,235,.3);  background: #EEF2FF;  color: #2563EB; }
+    .act-view:hover  { border-color: rgba(26,26,46,.2);   background: var(--accent-light); color: var(--brand); }
+    .act-ship:hover  { border-color: rgba(8,145,178,.3);  background: #ECFEFF;  color: #0891B2; }
+    .act-ok:hover    { border-color: rgba(5,150,105,.3);  background: #ECFDF5;  color: #059669; }
+
+    /* ALERTS */
+    .alert { border: none; border-radius: var(--radius); font-size: 13px; padding: 11px 15px; border-left: 3px solid transparent; display: flex; align-items: center; gap: 9px; box-shadow: var(--shadow-xs); }
+    .alert svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; }
+    .alert-success { background: #ECFDF5;  border-left-color: #059669; color: #064E3B; }
+    .alert-danger  { background: #FFF1F2;  border-left-color: #DC2626; color: #7F1D1D; }
+    .alert-warning { background: #FFFBEB;  border-left-color: #D97706; color: #78350F; }
+    .alert-info    { background: #EEF2FF;  border-left-color: #2563EB; color: #1E3A8A; }
+    .btn-close { margin-left: auto; }
+
+    /* PAGE HEADER */
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; gap: 14px; flex-wrap: wrap; }
+    .page-title  { font-size: 22px; font-weight: 700; letter-spacing: -.5px; line-height: 1.2; color: var(--txt); font-family: "DM Serif Display", serif; }
+    .page-sub    { font-size: 12.5px; color: var(--txt-3); margin-top: 3px; }
+
+    /* SEARCH */
+    .search-wrap { position: relative; }
+    .search-wrap .si { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--txt-3); pointer-events: none; }
+    .search-wrap .si svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .search-input { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 8px 12px 8px 32px; font-size: 13px; color: var(--txt); font-family: inherit; width: 220px; transition: var(--transition); }
+    .search-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); width: 260px; }
+    .search-input::placeholder { color: var(--txt-3); }
+
+    /* EMPTY STATE */
+    .empty-st { text-align: center; padding: 56px 20px; }
+    .empty-ico { width: 56px; height: 56px; background: var(--surface-3); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; border: 1px solid var(--border); }
+    .empty-ico svg { width: 22px; height: 22px; stroke: var(--txt-3); fill: none; stroke-width: 1.5; }
+    .empty-title { font-size: 14px; font-weight: 600; color: var(--txt-2); margin-bottom: 5px; }
+    .empty-desc  { font-size: 12.5px; color: var(--txt-3); }
+
+    /* DROPDOWNS */
+    .dropdown-menu { border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: 6px; }
+    .dropdown-item { border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; padding: 7px 12px; color: var(--txt-2); transition: var(--transition); display: flex; align-items: center; gap: 8px; }
+    .dropdown-item svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .dropdown-item:hover { background: var(--surface-3); color: var(--txt); }
+    .dropdown-divider { border-color: var(--border-2); margin: 4px 0; }
+
+    /* MODALS */
+    .modal-content { border: none; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); }
+    .modal-header  { border-bottom: 1px solid var(--border-2); padding: 18px 22px; }
+    .modal-title   { font-weight: 700; font-size: 15px; font-family: "DM Serif Display", serif; }
+    .modal-body    { padding: 22px; }
+    .modal-footer  { border-top: 1px solid var(--border-2); padding: 14px 22px; }
+
+    /* MISC */
+    code, .mono { font-family: "SF Mono", "Fira Code", monospace; font-size: .9em; }
+    .av { width: 32px; height: 32px; border-radius: var(--radius); background: var(--brand); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+    .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; background: var(--surface-3); border: 1px solid var(--border-2); border-radius: 20px; font-size: 11px; font-weight: 600; color: var(--txt-2); }
+    .chip svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .chip-gold   { background: var(--accent-light); color: #7A5C2A; border-color: rgba(201,169,110,.3); }
+    .chip-green  { background: #ECFDF5; color: #059669; border-color: #A7F3D0; }
+    .chip-amber  { background: #FFFBEB; color: #D97706; border-color: #FDE68A; }
+    .chip-red    { background: #FFF1F2; color: #DC2626; border-color: #FECDD3; }
+    .chip-blue   { background: #EEF2FF; color: #2563EB; border-color: #C7D2FE; }
+    .chip-teal   { background: #ECFEFF; color: #0891B2; border-color: #A5F3FC; }
+    .chip-orange { background: #FFF7ED; color: #EA580C; border-color: #FED7AA; }
+    .role-pill { padding: 2px 9px; border-radius: 20px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+    .role-admin    { background: rgba(26,26,46,.08);   color: var(--brand); }
+    .role-manager  { background: rgba(5,150,105,.08);  color: #059669; }
+    .role-employee { background: rgba(37,99,235,.08);  color: #2563EB; }
+    .role-user     { background: rgba(107,114,128,.08);color: #6B7280; }
+
+    /* SALE TICKER */
+    .sale-ticker { background: var(--brand); color: var(--accent); font-size: 11.5px; font-weight: 600; padding: 7px 0; text-align: center; overflow: hidden; white-space: nowrap; flex-shrink: 0; letter-spacing: .3px; }
+    .sale-ticker-inner { display: inline-block; animation: ticker 36s linear infinite; }
+    @keyframes ticker { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .content > * { animation: fadeUp .22s cubic-bezier(.4,0,.2,1) both; }
+    .content > *:nth-child(1) { animation-delay: .02s; }
+    .content > *:nth-child(2) { animation-delay: .06s; }
+    .content > *:nth-child(3) { animation-delay: .10s; }
+    .content > *:nth-child(4) { animation-delay: .14s; }
+    .content > *:nth-child(5) { animation-delay: .18s; }
+    .content > *:nth-child(6) { animation-delay: .22s; }
+
+    /* PAGINATION */
+    .pagination .page-link { border-radius: var(--radius-sm) !important; border-color: var(--border); color: var(--txt-2); font-size: 12.5px; font-weight: 500; margin: 0 1px; padding: 6px 11px; transition: var(--transition); }
+    .pagination .page-link:hover { background: var(--surface-3); color: var(--txt); border-color: var(--border); }
+    .pagination .page-item.active .page-link { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+    /* UTILITY */
+    .text-brand { color: var(--brand) !important; }
+    .text-accent { color: var(--accent) !important; }
+    .fw-700 { font-weight: 700; }
+    .fw-800 { font-weight: 800; }
+  </style>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+
+{% if session.user_id %}
+<nav class="sb">
+  <div class="sb-brand">
+    <div class="sb-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+    </div>
+    <div>
+      <div class="sb-title">ShopNest</div>
+      <div class="sb-sub">Enterprise ERP</div>
+    </div>
+  </div>
+  <div class="sb-nav">
+    {% if session.role in ['Admin','Manager','Employee'] %}
+    <div class="sb-sec">Overview</div>
+    <a href="{{ url_for('dashboard.dashboard') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>Dashboard</a>
+    <div class="sb-sec">Sales</div>
+    <a href="{{ url_for('orders.list_orders') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></span>Orders</a>
+    <a href="{{ url_for('invoices.list_invoices') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>Invoices</a>
+    <a href="{{ url_for('payments.payment_history') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>Payments</a>
+    <a href="{{ url_for('customers.list_customers') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></span>Customers</a>
+    <a href="{{ url_for('coupons.list_coupons') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>Coupons</a>
+    <div class="sb-sec">Procurement</div>
+    <a href="{{ url_for('purchase.purchase_dashboard') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg></span>Purchase Board</a>
+    <a href="{{ url_for('purchase.list_suppliers') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13"/><polygon points="16,8 20,8 23,11 23,16 16,16 16,8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>Suppliers</a>
+    <a href="{{ url_for('purchase.list_pos') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></span>PO Management</a>
+    <a href="{{ url_for('purchase.supplier_payments') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></span>Supplier Payments</a>
+    <div class="sb-sec">Fulfilment</div>
+    <a href="{{ url_for('delivery.list_shipments') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13"/><polygon points="16,8 20,8 23,11 23,16 16,16 16,8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>Shipments</a>
+    <a href="{{ url_for('delivery.list_delivery_persons') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></span>Couriers</a>
+    <a href="{{ url_for('returns.list_returns') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="1,4 1,10 7,10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg></span>Returns</a>
+    <div class="sb-sec">Inventory</div>
+    <a href="{{ url_for('inventory.list_inventory') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></span>Products</a>
+    <a href="{{ url_for('warehouse.list_warehouses') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg></span>Warehouses</a>
+    <a href="{{ url_for('warehouse.transfer_stock') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="17,1 21,5 17,9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7,23 3,19 7,15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></span>Stock Transfer</a>
+    <a href="{{ url_for('inventory.barcode_scanner') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9V5a2 2 0 012-2h4M3 15v4a2 2 0 002 2h4M21 9V5a2 2 0 00-2-2h-4M21 15v4a2 2 0 01-2 2h-4M7 8v8M10 8v8M13 8v8M17 8v8"/></svg></span>Barcode Scanner</a>
+    <div class="sb-sec">Finance</div>
+    <a href="{{ url_for('expenses.list_expenses') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 20h20M4 20V10l8-6 8 6v10"/></svg></span>Expenses</a>
+    <a href="{{ url_for('gst.gst_summary') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>GST Summary</a>
+    {% if session.role in ['Admin','Manager'] %}
+    <a href="{{ url_for('gst.gst_settings') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></span>GST Settings</a>
+    <a href="{{ url_for('gst.manage_hsn') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span>HSN Codes</a>
+    {% endif %}
+    <div class="sb-sec">Intelligence</div>
+    <a href="{{ url_for('pnl.pnl_report') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>P&amp;L Report</a>
+    <a href="{{ url_for('reports.reports') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg></span>Analytics</a>
+    <a href="{{ url_for('api.api_docs') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg></span>API Docs</a>
+    {% if session.role in ['Admin','Manager'] %}
+    <a href="{{ url_for('audit.audit_log') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>Audit Log</a>
+    {% endif %}
+    <div class="sb-sec">People</div>
+    <a href="{{ url_for('employees.list_employees') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Employees</a>
+    {% else %}
+    <div class="sb-sec">Overview</div>
+    <a href="{{ url_for('dashboard.dashboard') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>My Dashboard</a>
+    <div class="sb-sec">Shop</div>
+    <a href="{{ url_for('inventory.store') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></span>Browse Products</a>
+    <a href="{{ url_for('wishlist.view_wishlist') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></span>Wishlist</a>
+    <a href="{{ url_for('cart.view_cart') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.99 1.61h9.72a2 2 0 001.99-1.61L23 6H6"/></svg></span>Cart <span id="cartBadge" class="badge ms-auto" style="background:var(--brand);color:var(--accent);font-size:9px;display:none">0</span></a>
+    <a href="{{ url_for('reviews.my_reviews') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26 12,2"/></svg></span>My Reviews</a>
+    <div class="sb-sec">My Orders</div>
+    <a href="{{ url_for('orders.list_orders') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg></span>Orders</a>
+    <a href="{{ url_for('payments.payment_history') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>Payments</a>
+    <a href="{{ url_for('delivery.my_shipments') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13"/><polygon points="16,8 20,8 23,11 23,16 16,16 16,8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>Track Orders</a>
+    <a href="{{ url_for('returns.list_returns') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="1,4 1,10 7,10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg></span>Returns</a>
+    {% endif %}
+    <div class="sb-sec">Account</div>
+    <a href="{{ url_for('notifications.view_notifications') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></span>Notifications</a>
+    <a href="{{ url_for('auth.profile') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>My Profile</a>
+    {% if session.role == 'Admin' %}
+    <a href="{{ url_for('users.list_users') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></span>User Management</a>
+    <a href="{{ url_for('permissions.permission_matrix') }}"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>Permissions</a>
+    {% endif %}
+  </div>
+  <div class="sb-foot">
+    <div class="sb-user">
+      <div class="sb-av">{{ (session.full_name or "U")[:1]|upper }}</div>
+      <div style="flex:1;min-width:0">
+        <div class="sb-uname">{{ session.full_name }}</div>
+        <div class="sb-urole">{{ session.role }}</div>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" class="sb-out" title="Logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div class="main">
+  {% if session.role == 'User' %}
+  <div class="sale-ticker">
+    <span class="sale-ticker-inner">
+      &nbsp;&nbsp;&nbsp;SALE LIVE — Up to 70% Off on Electronics &nbsp;&nbsp;·&nbsp;&nbsp;
+      Flash Deal: Free Shipping on orders above ₹499 &nbsp;&nbsp;·&nbsp;&nbsp;
+      Today Special: Buy 2 Get 1 FREE on selected items &nbsp;&nbsp;·&nbsp;&nbsp;
+      Limited Time: Extra 10% off with code SHOPNEST10 &nbsp;&nbsp;·&nbsp;&nbsp;
+      New Arrivals Just Added — Shop the latest trends now!
+    </span>
+  </div>
+  {% endif %}
+  <header class="topbar">
+    <div class="tb-crumb">
+      <span style="color:var(--txt-3);font-size:13px;font-weight:500">ShopNest</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-pg">{% block page_title %}{% endblock %}</span>
+    </div>
+    <div class="tb-right">
+      <a href="{{ url_for('notifications.view_notifications') }}" class="tb-btn" title="Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      </a>
+      {% if session.role == 'User' %}
+      <a href="{{ url_for('cart.view_cart') }}" class="tb-btn" title="Cart" style="position:relative">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.99 1.61h9.72a2 2 0 001.99-1.61L23 6H6"/></svg>
+        <span id="cartTopBadge" style="position:absolute;top:-4px;right:-4px;background:var(--brand);color:var(--accent);border-radius:50%;width:16px;height:16px;font-size:9px;font-weight:800;display:none;align-items:center;justify-content:center;border:1.5px solid #fff">0</span>
+      </a>
+      {% endif %}
+      <div class="tb-divider"></div>
+      <div class="tb-pill">
+        <div class="tb-av">{{ (session.full_name or "U")[:1]|upper }}</div>
+        <span class="tb-name">{{ session.full_name }}</span>
+        <span class="tb-role-chip {% if session.role=="Admin" %}tc-admin{% elif session.role=="Manager" %}tc-manager{% elif session.role=="Employee" %}tc-employee{% else %}tc-user{% endif %}">{{ session.role }}</span>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" class="tb-logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </a>
+    </div>
+  </header>
+  <div class="content" id="mainContent">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show mb-3" role="alert">
+        {% if cat=="success" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>{% elif cat=="danger" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>{% elif cat=="warning" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>{% endif %}
+        <span>{{ msg }}</span>
+        <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
+      </div>
+      {% endfor %}{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+{% else %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+document.querySelectorAll(".alert").forEach(a => setTimeout(() => {
+  try { bootstrap.Alert.getOrCreateInstance(a).close(); } catch(e) {}
+}, 5000));
+document.querySelectorAll(".sb a").forEach(a => {
+  try {
+    const u = new URL(a.href, location.origin);
+    if (u.pathname !== "/" && location.pathname.startsWith(u.pathname)) a.classList.add("active");
+    else if (u.pathname === location.pathname) a.classList.add("active");
+  } catch(e) {}
+});
+const si = document.getElementById("tableSearch");
+if (si) si.addEventListener("input", function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll("tbody tr").forEach(tr => {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+});
+document.querySelectorAll(".kpi-val, .kpi-value").forEach(el => {
+  const raw = el.textContent.trim();
+  const num = parseFloat(raw.replace(/[^0-9.]/g,""));
+  if (!isNaN(num) && num > 0) {
+    const prefix = raw.match(/^[₹$£€]*/)?.[0] || "";
+    const isDecimal = raw.includes(".");
+    let startTime = null;
+    function step(ts) {
+      if (!startTime) startTime = ts;
+      const progress = Math.min((ts - startTime) / 900, 1);
+      const ease = 1 - Math.pow(1 - progress, 3);
+      const val = ease * num;
+      el.textContent = prefix + (isDecimal ? val.toFixed(1) : Math.floor(val).toLocaleString("en-IN"));
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+});
+</script>
+{% block extra_js %}{% endblock %}
+{% if session.role == "User" %}
+<script>
+function updateCartBadge() {
+  fetch("/cart/count").then(r=>r.json()).then(d=>{
+    const b=document.getElementById("cartBadge");
+    const b2=document.getElementById("cartTopBadge");
+    if(b){b.textContent=d.count;b.style.display=d.count>0?"inline":"none";}
+    if(b2){b2.textContent=d.count;b2.style.display=d.count>0?"flex":"none";}
+  }).catch(()=>{});
+}
+updateCartBadge();
+</script>
+{% endif %}
+
+<script>
+// Auto-inject CSRF token into every form on the page
+(function() {
+  var token = document.querySelector('meta[name="csrf-token"]');
+  if (!token) return;
+  document.querySelectorAll('form').forEach(function(form) {
+    if (form.method.toLowerCase() !== 'post') return;
+    if (form.querySelector('input[name="csrf_token"]')) return; // already present
+    var input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'csrf_token';
+    input.value = token.content;
+    form.appendChild(input);
+  });
+})();
+</script>
+</body>
+</html>

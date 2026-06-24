@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Track Order – Mini ERP</title>
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+<style>
+ body { background: #f4f6f9; }
+ .track-card { max-width: 640px; margin: 40px auto; }
+ .timeline { border-left: 3px solid #dee2e6; padding-left: 20px; }
+ .timeline-dot { width: 16px; height: 16px; border-radius: 50%; margin-left: -28px; margin-top: 3px; border: 2px solid #fff; }
+ </style>
+</head>
+<body>
+<div class="track-card px-3">
+ <div class="text-center mb-4 pt-4">
+ <h4 class="fw-bold">Mini ERP – Order Tracking</h4>
+ </div>
+
+ <!-- Search Box -->
+ <div class="card mb-4">
+ <div class="card-body p-4">
+ <form method="GET" action="">
+ <div class="input-group">
+ <input type="text" name="t" class="form-control form-control-lg" placeholder="Enter tracking number…" value="{{ tracking_number }}">
+ <button class="btn btn-primary px-4" type="submit">Track</button>
+ </div>
+ </form>
+ </div>
+ </div>
+
+ {% if shipment %}
+ <!-- Status Banner -->
+ <div class="card mb-3 border-0" style="background:{% if shipment.status=='Delivered' %}#27ae60{% elif shipment.status=='Out for Delivery' %}#2980b9{% elif shipment.status in ['Failed','Returned'] %}#e74c3c{% else %}#f39c12{% endif %}; color:#fff">
+ <div class="card-body py-3 px-4 d-flex justify-content-between align-items-center">
+ <div>
+ <div class="opacity-75 small">Status</div>
+ <div class="fw-bold fs-5">{{ shipment.status }}</div>
+ </div>
+ 
+ </div>
+ </div>
+
+ <div class="card mb-3">
+ <div class="card-body p-4">
+ <div class="row g-3">
+ <div class="col-6"><div class="text-muted small">Tracking Number</div><div class="fw-bold">{{ shipment.tracking_number }}</div></div>
+ <div class="col-6"><div class="text-muted small">Product</div><div class="fw-semibold">{{ shipment.product_name }}</div></div>
+ <div class="col-6"><div class="text-muted small">Carrier</div><div>{{ shipment.carrier }}</div></div>
+ <div class="col-6"><div class="text-muted small">Est. Delivery</div><div>{{ shipment.estimated_delivery or '—' }}</div></div>
+ {% if shipment.courier_name %}
+ <div class="col-6"><div class="text-muted small">Courier</div><div>{{ shipment.courier_name }}</div></div>
+ <div class="col-6"><div class="text-muted small">Courier Phone</div><div>{{ shipment.courier_phone }}</div></div>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+
+ <!-- Timeline -->
+ <div class="card">
+ <div class="card-header py-3 px-4 fw-semibold">Delivery History</div>
+ <div class="card-body px-4 pt-3">
+ <div class="timeline">
+ {% for e in events|reverse %}
+ <div class="d-flex mb-3">
+ <div class="timeline-dot flex-shrink-0 {% if loop.first %}bg-primary{% else %}bg-secondary{% endif %}"></div>
+ <div class="ms-3">
+ <div class="fw-semibold {% if loop.first %}text-primary{% endif %}">{{ e.status }}</div>
+ {% if e.location %}<div class="text-muted small">{{ e.location }}</div>{% endif %}
+ {% if e.description %}<div class="small">{{ e.description }}</div>{% endif %}
+ <div class="text-muted" style="font-size:0.72rem">{{ e.created_at[:16] }}</div>
+ </div>
+ </div>
+ {% endfor %}
+ </div>
+ </div>
+ </div>
+
+ {% elif tracking_number %}
+ <div class="card">
+ <div class="card-body text-center py-5">
+ 
+ <div class="text-muted">No shipment found for tracking number <strong>{{ tracking_number }}</strong></div>
+ </div>
+ </div>
+ {% endif %}
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

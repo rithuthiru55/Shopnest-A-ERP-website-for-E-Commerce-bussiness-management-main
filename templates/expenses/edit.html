@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Edit Expense – Mini ERP{% endblock %}
+{% block page_title %}Edit Expense{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+ <div class="col-md-6">
+ <div class="card">
+ <div class="card-header py-3 px-4">Edit Expense</div>
+ <div class="card-body p-4">
+ <form method="POST">
+ <div class="mb-3">
+ <label class="form-label fw-semibold">Category *</label>
+ <select name="category" class="form-select" required>
+ {% for cat in ['Office','Travel','Equipment','Marketing','Utilities','Rent','Salaries','Other'] %}
+ <option value="{{ cat }}" {% if expense.category == cat %}selected{% endif %}>{{ cat }}</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div class="mb-3">
+ <label class="form-label fw-semibold">Description *</label>
+ <textarea name="description" class="form-control" rows="2" required>{{ expense.description }}</textarea>
+ </div>
+ <div class="row g-3 mb-3">
+ <div class="col">
+ <label class="form-label fw-semibold">Amount ($) *</label>
+ <input type="number" name="amount" class="form-control" step="0.01" min="0" value="{{ expense.amount }}" required>
+ </div>
+ <div class="col">
+ <label class="form-label fw-semibold">Date *</label>
+ <input type="date" name="expense_date" class="form-control" value="{{ expense.expense_date[:10] if expense.expense_date else '' }}" required>
+ </div>
+ </div>
+ <div class="mb-3">
+ <label class="form-label fw-semibold">Payment Method</label>
+ <select name="payment_method" class="form-select">
+ {% for pm in ['Cash','Credit Card','Bank Transfer','Cheque'] %}
+ <option value="{{ pm }}" {% if expense.payment_method == pm %}selected{% endif %}>{{ pm }}</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div class="mb-3">
+ <label class="form-label fw-semibold">Notes</label>
+ <textarea name="notes" class="form-control" rows="2">{{ expense.notes or '' }}</textarea>
+ </div>
+ <div class="d-flex gap-2">
+ <button type="submit" class="btn btn-primary flex-fill">Save Changes</button>
+ <a href="{{ url_for('expenses.list_expenses') }}" class="btn btn-outline-secondary flex-fill">Cancel</a>
+ </div>
+ </form>
+ </div>
+ </div>
+ </div>
+</div>
+{% endblock %}

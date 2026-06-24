@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Coupons & Offers – ShopNest{% endblock %}
+{% block page_title %}Coupons & Offers{% endblock %}
+{% block content %}
+
+<div class="page-header">
+ <div>
+ <div class="page-title">Coupons &amp; Offers</div>
+ <div class="page-sub">Use these codes at checkout to save on your orders</div>
+ </div>
+</div>
+
+{% if coupons %}
+<div class="row g-3">
+ {% for c in coupons %}
+ <div class="col-sm-6 col-lg-4">
+ <div class="card coupon-card h-100">
+ <div class="card-body p-0">
+ <!-- Colored top stripe -->
+ <div class="coupon-top {% if c.discount_type == 'Percentage' %}coupon-pct{% else %}coupon-flat{% endif %}">
+ <div class="coupon-value">
+ {% if c.discount_type == 'Percentage' %}
+ <span class="coupon-big">{{ c.discount_value|int }}%</span>
+ <span class="coupon-label">OFF</span>
+ {% else %}
+ <span class="coupon-big">${{ c.discount_value|int }}</span>
+ <span class="coupon-label">OFF</span>
+ {% endif %}
+ </div>
+ 
+ </div>
+
+ <div class="p-3">
+ {% if c.description %}
+ <div style="font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:6px">{{ c.description }}</div>
+ {% endif %}
+
+ <div class="d-flex flex-column gap-1 mb-3">
+ {% if c.min_order_amount and c.min_order_amount > 0 %}
+ <div style="font-size:12px;color:var(--txt-2)">
+ 
+ Min. order: <strong>${{ "%.2f"|format(c.min_order_amount) }}</strong>
+ </div>
+ {% endif %}
+ {% if c.valid_until %}
+ <div style="font-size:12px;color:var(--txt-2)">
+ 
+ Valid until: <strong>{{ c.valid_until[:10] }}</strong>
+ </div>
+ {% endif %}
+ <div style="font-size:12px;color:var(--txt-2)">
+ 
+ {{ c.max_uses - (c.used_count or 0) }} uses remaining
+ </div>
+ </div>
+
+ <!-- Copy code button -->
+ <div class="coupon-code-row">
+ <span class="coupon-code" id="code-{{ c.id }}">{{ c.code }}</span>
+ <button class="coupon-copy-btn" onclick="copyCode('{{ c.code }}', this)" title="Copy code">
+ 
+ </button>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ {% endfor %}
+</div>
+{% else %}
+<div class="empty-st">
+ <div class="empty-ico"></div>
+ <div class="empty-title">No coupons available</div>
+ <div class="empty-desc">Check back soon for exclusive offers!</div>
+</div>
+{% endif %}
+
+<style>
+ .coupon-card { border-radius:14px; overflow:hidden; transition:all 0.16s; }
+ .coupon-card:hover { box-shadow:0 8px 28px rgba(0,0,0,0.10); transform:translateY(-2px); }
+
+ .coupon-top { position:relative; padding:18px 18px 14px; overflow:hidden; display:flex; align-items:center; justify-content:space-between; }
+ .coupon-pct { background:linear-gradient(135deg,#FF6B35,#FF9F1C); }
+ .coupon-flat { background:linear-gradient(135deg,#7c3aed,#2563eb); }
+
+ .coupon-value { display:flex; align-items:baseline; gap:5px; }
+ .coupon-big { font-size:32px; font-weight:900; color:#fff; line-height:1; letter-spacing:-1px; }
+ .coupon-label { font-size:13px; font-weight:800; color:rgba(255,255,255,0.8); text-transform:uppercase; letter-spacing:1px; }
+ .coupon-ico { font-size:36px; color:rgba(255,255,255,0.18); }
+
+ .coupon-code-row { display:flex; align-items:center; background:#F3F4F6; border-radius:8px; overflow:hidden; border:1.5px dashed #D1D5DB; }
+ .coupon-code { flex:1; padding:7px 12px; font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; color:var(--text); letter-spacing:1px; }
+ .coupon-copy-btn { padding:7px 12px; background:var(--brand); color:#fff; border:none; cursor:pointer; font-size:13px; transition:all 0.14s; }
+ .coupon-copy-btn:hover { background:var(--brand-dark); }
+ .coupon-copy-btn.copied { background:#059669; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyCode(code, btn) {
+ navigator.clipboard.writeText(code).then(() => {
+ btn.innerHTML = '';
+ btn.classList.add('copied');
+ setTimeout(() => {
+ btn.innerHTML = '';
+ btn.classList.remove('copied');
+ }, 2000);
+ });
+}
+</script>
+{% endblock %}

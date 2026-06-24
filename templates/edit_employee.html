@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Edit Employee – ShopNest ERP{% endblock %}
+{% block page_title %}Edit Employee{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">Edit Employee</div><div class="page-sub">Update employee details</div></div>
+ <a href="{{ url_for('employees.list_employees') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+</div>
+<div class="card" style="max-width:700px">
+ <div class="card-body">
+ <form method="POST">
+ <div class="row g-3">
+ <div class="col-sm-6">
+ <label class="form-label">Full Name *</label>
+ <input type="text" name="name" class="form-control" value="{{ employee.name or '' }}" required>
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Email</label>
+ <input type="email" name="email" class="form-control" value="{{ employee.email or '' }}">
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Phone</label>
+ <input type="text" name="phone" class="form-control" value="{{ employee.phone or '' }}">
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Join Date</label>
+ <input type="date" name="join_date" class="form-control" value="{{ employee.join_date or '' }}">
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Department *</label>
+ <select name="department" class="form-select" required>
+ {% for dept in ['Management','Sales','Operations','Warehouse','Delivery','Finance','HR','IT','Customer Support'] %}
+ <option {% if employee.department == dept %}selected{% endif %}>{{ dept }}</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Position *</label>
+ <input type="text" name="position" class="form-control" value="{{ employee.position or '' }}" required>
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Annual Salary ($)</label>
+ <input type="number" name="salary" step="1000" min="0" class="form-control" value="{{ employee.salary or '' }}">
+ </div>
+ <div class="col-12 d-flex gap-2">
+ <button type="submit" class="btn btn-primary">Save Changes</button>
+ <a href="{{ url_for('employees.list_employees') }}" class="btn btn-outline-secondary">Cancel</a>
+ </div>
+ </div>
+ </form>
+ </div>
+</div>
+{% endblock %}

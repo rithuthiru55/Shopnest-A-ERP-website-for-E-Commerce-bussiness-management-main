@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}New Order – ShopNest ERP{% endblock %}
+{% block page_title %}New Order{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">Place New Order</div><div class="page-sub">Create a new customer order</div></div>
+ <a href="{{ url_for('orders.list_orders') }}" class="btn btn-sm btn-outline-secondary">Back to Orders</a>
+</div>
+<div class="card" style="max-width:620px">
+ <div class="card-body">
+ <form method="POST">
+ <div class="row g-3">
+ <div class="col-12">
+ <label class="form-label">Customer *</label>
+ <select name="customer_id" class="form-select" required>
+ <option value="">— Select Customer —</option>
+ {% for c in customers %}
+ <option value="{{ c.id }}">{{ c.full_name }} ({{ c.email or 'no email' }})</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div class="col-12">
+ <label class="form-label">Product *</label>
+ <select name="product_id" class="form-select" required id="productSel" onchange="updatePrice()">
+ <option value="">— Select Product —</option>
+ {% for p in products %}
+ <option value="{{ p.id }}" data-price="{{ p.price }}" data-stock="{{ p.quantity }}">{{ p.product_name }} – ${{ "%.2f"|format(p.price) }} ({{ p.quantity }} in stock)</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Quantity *</label>
+ <input type="number" name="quantity" id="qty" min="1" value="1" class="form-control" required onchange="updateTotal()">
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Total Amount</label>
+ <input type="number" name="total_amount" id="total" step="0.01" class="form-control" readonly style="background:#F9FAFB;font-weight:700;color:var(--brand)">
+ </div>
+ <div class="col-12">
+ <label class="form-label">Coupon Code</label>
+ <input type="text" name="coupon_code" class="form-control" placeholder="Optional coupon code">
+ </div>
+ <div class="col-12">
+ <label class="form-label">Notes</label>
+ <textarea name="notes" class="form-control" rows="2" placeholder="Optional order notes…"></textarea>
+ </div>
+ <div class="col-12 d-flex gap-2">
+ <button type="submit" class="btn btn-primary">Place Order</button>
+ <a href="{{ url_for('orders.list_orders') }}" class="btn btn-outline-secondary">Cancel</a>
+ </div>
+ </div>
+ </form>
+ </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function updatePrice() {
+ const sel = document.getElementById('productSel');
+ const opt = sel.options[sel.selectedIndex];
+ const price = parseFloat(opt.dataset.price) || 0;
+ document.getElementById('qty').max = opt.dataset.stock || 9999;
+ updateTotal();
+}
+function updateTotal() {
+ const sel = document.getElementById('productSel');
+ const opt = sel.options[sel.selectedIndex];
+ const price = parseFloat(opt.dataset.price) || 0;
+ const qty = parseInt(document.getElementById('qty').value) || 0;
+ document.getElementById('total').value = (price * qty).toFixed(2);
+}
+</script>
+{% endblock %}

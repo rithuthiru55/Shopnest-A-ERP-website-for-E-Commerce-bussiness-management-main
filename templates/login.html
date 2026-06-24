@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In – ShopNest ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: "DM Sans", sans-serif; min-height: 100vh; display: flex; background: #F7F6F3; }
+
+  .hero {
+    width: 480px; min-width: 480px;
+    background: #1A1A2E;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 48px 48px 52px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 20%, rgba(201,169,110,.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(201,169,110,.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .hero-dots {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(circle, rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .hero-top { position: relative; z-index: 2; }
+  .hero-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 60px; }
+  .hero-logo-mark {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: rgba(201,169,110,.15); border: 1px solid rgba(201,169,110,.3);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-logo-mark svg { width: 18px; height: 18px; stroke: #C9A96E; fill: none; stroke-width: 1.8; }
+  .hero-logo-name { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -.3px; }
+  .hero-logo-sub { font-size: 10px; color: rgba(255,255,255,.4); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
+  .hero-heading { font-family: "DM Serif Display", serif; font-size: 42px; line-height: 1.1; color: #fff; margin-bottom: 18px; }
+  .hero-heading em { color: #C9A96E; font-style: italic; }
+  .hero-desc { font-size: 14px; color: rgba(255,255,255,.5); line-height: 1.6; max-width: 320px; }
+
+  .hero-stats { position: relative; z-index: 2; display: flex; gap: 24px; }
+  .hero-stat { }
+  .hero-stat-val { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: -.5px; font-family: "DM Serif Display", serif; }
+  .hero-stat-lbl { font-size: 11px; color: rgba(255,255,255,.4); margin-top: 2px; }
+  .hero-stat-div { width: 1px; background: rgba(255,255,255,.1); align-self: stretch; margin: 4px 0; }
+
+  .login-panel {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 48px 32px;
+    background: #F7F6F3;
+  }
+  .login-box { width: 100%; max-width: 380px; }
+  .login-eyebrow { font-size: 11px; font-weight: 600; color: #C9A96E; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+  .login-title { font-family: "DM Serif Display", serif; font-size: 28px; color: #1A1A2E; margin-bottom: 6px; }
+  .login-subtitle { font-size: 13px; color: #000000; margin-bottom: 32px; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12.5px; font-weight: 600; color: #4A4A5A; margin-bottom: 6px; display: block; }
+  .form-control {
+    width: 100%; padding: 11px 14px;
+    border: 1.5px solid #E8E8E8; border-radius: 8px;
+    font-size: 14px; color: #1A1A2E; font-family: "DM Sans", sans-serif;
+    background: #fff; transition: border-color .15s, box-shadow .15s;
+    outline: none;
+  }
+  .form-control:focus { border-color: #C9A96E; box-shadow: 0 0 0 3px rgba(201,169,110,.12); }
+  .form-control::placeholder { color: #BBBBCC; }
+  .pass-wrap { position: relative; }
+  .pass-toggle {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; color: #000000;
+    font-size: 18px; line-height: 1; padding: 0;
+    transition: color .15s;
+  }
+  .pass-toggle:hover { color: #1A1A2E; }
+
+  .btn-login {
+    width: 100%; padding: 12px;
+    background: #1A1A2E; color: #fff;
+    border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 600; font-family: "DM Sans", sans-serif;
+    cursor: pointer; transition: all .18s;
+    margin-top: 8px;
+  }
+  .btn-login:hover { background: #0F0F1E; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(26,26,46,.2); }
+
+  .login-footer { text-align: center; margin-top: 22px; font-size: 13px; color: #000000; }
+  .login-footer a { color: #C9A96E; font-weight: 600; text-decoration: none; }
+  .login-footer a:hover { text-decoration: underline; }
+
+  .alert { border-radius: 8px; font-size: 13px; padding: 10px 14px; margin-bottom: 16px; border: none; border-left: 3px solid transparent; }
+  .alert-danger  { background: #FFF1F2; border-left-color: #DC2626; color: #7F1D1D; }
+  .alert-success { background: #ECFDF5; border-left-color: #059669; color: #064E3B; }
+  .alert-warning { background: #FFFBEB; border-left-color: #D97706; color: #78350F; }
+  .alert-info    { background: #EEF2FF; border-left-color: #2563EB; color: #1E3A8A; }
+
+  .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #E8E8E8; }
+  .divider span { font-size: 11px; color: #BBBBCC; white-space: nowrap; }
+</style>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-dots"></div>
+  <div class="hero-top">
+    <div class="hero-logo">
+      <div class="hero-logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      </div>
+      <div>
+        <div class="hero-logo-name">ShopNest</div>
+        <div class="hero-logo-sub">Enterprise ERP</div>
+      </div>
+    </div>
+    <h1 class="hero-heading">Run your<br>business <em>smarter</em></h1>
+    <p class="hero-desc">A complete suite for inventory, orders, finance, and delivery — all in one elegant workspace.</p>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-val">500+</div>
+      <div class="hero-stat-lbl">Businesses</div>
+    </div>
+    <div class="hero-stat-div"></div>
+    <div class="hero-stat">
+      <div class="hero-stat-val">99.9%</div>
+      <div class="hero-stat-lbl">Uptime</div>
+    </div>
+    <div class="hero-stat-div"></div>
+    <div class="hero-stat">
+      <div class="hero-stat-val">24/7</div>
+      <div class="hero-stat-lbl">Support</div>
+    </div>
+  </div>
+</div>
+
+<div class="login-panel">
+  <div class="login-box">
+    <div class="login-eyebrow">Welcome back</div>
+    <h2 class="login-title">Sign in to your account</h2>
+    <p class="login-subtitle">Enter your credentials to access the dashboard</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}{% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-control" placeholder="Enter your username" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="pass-wrap">
+          <input type="password" name="password" id="passField" class="form-control" placeholder="Enter your password" required autocomplete="current-password" style="padding-right:42px">
+          <button type="button" class="pass-toggle" onclick="togglePass()" id="passToggle">○</button>
+        </div>
+      </div>
+      <button type="submit" class="btn-login">Sign In</button>
+    </form>
+
+    <div class="login-footer">
+      Don't have an account? <a href="{{ url_for('auth.signup') }}">Create one</a>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePass() {
+  const f = document.getElementById('passField');
+  const t = document.getElementById('passToggle');
+  if (f.type === 'password') {
+    f.type = 'text';
+    t.textContent = '●';
+  } else {
+    f.type = 'password';
+    t.textContent = '○';
+  }
+}
+</script>
+<script>
+(function() {
+  var token = document.querySelector('meta[name="csrf-token"]');
+  if (!token) return;
+  document.querySelectorAll('form').forEach(function(form) {
+    if (form.method.toLowerCase() !== 'post') return;
+    if (form.querySelector('input[name="csrf_token"]')) return;
+    var input = document.createElement('input');
+    input.type = 'hidden'; input.name = 'csrf_token'; input.value = token.content;
+    form.appendChild(input);
+  });
+})();
+</script>
+</body>
+</html>

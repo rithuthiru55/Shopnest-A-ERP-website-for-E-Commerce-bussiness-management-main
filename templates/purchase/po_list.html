@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Purchase Orders – ShopNest ERP{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">Purchase Orders</div><div class="page-sub">{{ pos|length }} total orders</div></div>
+ <a href="{{ url_for('purchase.create_po') }}" class="btn btn-primary btn-sm">Create PO</a>
+</div>
+
+<!-- Status filter tabs -->
+<div class="d-flex gap-2 mb-3 flex-wrap">
+ {% for status, color in [('All','secondary'),('Draft','warning'),('Approved','info'),('Partial','primary'),('Completed','success'),('Cancelled','danger')] %}
+ <button class="btn btn-sm btn-outline-{{ color }} po-filter" data-status="{{ status }}">{{ status }}</button>
+ {% endfor %}
+</div>
+
+<div class="card">
+ <div class="table-responsive">
+ <table class="table table-hover mb-0" id="poTable">
+ <thead><tr><th>PO Number</th><th>Supplier</th><th>Created By</th><th>Approved By</th><th>Items</th><th>Total</th><th>Expected</th><th>Status</th><th>Actions</th></tr></thead>
+ <tbody>
+ {% for po in pos %}
+ <tr class="po-row" data-status="{{ po.status }}">
+ <td><a href="{{ url_for('purchase.view_po', id=po.id) }}" style="font-weight:700;color:var(--brand)">{{ po.po_number }}</a></td>
+ <td>{{ po.supplier_name }}</td>
+ <td style="font-size:12px">{{ po.created_by_name }}</td>
+ <td style="font-size:12px">{{ po.approved_by_name or '—' }}</td>
+ <td style="font-size:13px">{{ po.item_count }} items</td>
+ <td style="font-weight:700">₹{{ "%.2f"|format(po.grand_total or 0) }}</td>
+ <td style="font-size:12px;color:var(--txt-3)">{{ po.expected_date or '—' }}</td>
+ <td>
+ {% set sc = {'Draft':'warning','Approved':'info','Partial':'primary','Completed':'success','Cancelled':'danger'} %}
+ <span class="badge bg-{{ sc.get(po.status,'secondary') }}">{{ po.status }}</span>
+ </td>
+ <td>
+ <div class="d-flex gap-1 flex-wrap">
+ <a href="{{ url_for('purchase.view_po', id=po.id) }}" class="btn btn-xs btn-outline-secondary" style="font-size:11px;padding:2px 8px">View</a>
+ {% if po.status == 'Draft' and session.role in ['Admin','Manager'] %}
+ <form method="POST" action="{{ url_for('purchase.approve_po', id=po.id) }}" class="d-inline">
+ <button class="btn btn-xs btn-success" style="font-size:11px;padding:2px 8px">Approve</button>
+ </form>
+ <form method="POST" action="{{ url_for('purchase.cancel_po', id=po.id) }}" class="d-inline" onsubmit="return confirm('Cancel this PO?')">
+ <button class="btn btn-xs btn-outline-danger" style="font-size:11px;padding:2px 8px">Cancel</button>
+ </form>
+ {% elif po.status == 'Approved' %}
+ <a href="{{ url_for('purchase.create_grn', po_id=po.id) }}" class="btn btn-xs btn-primary" style="font-size:11px;padding:2px 8px">Receive GRN</a>
+ {% endif %}
+ </div>
+ </td>
+ </tr>
+ {% else %}
+ <tr><td colspan="9" class="text-center text-muted py-5">
+ No purchase orders yet.
+ <a href="{{ url_for('purchase.create_po') }}" class="btn btn-primary btn-sm ms-2">Create First PO</a>
+ </td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.querySelectorAll('.po-filter').forEach(btn => {
+ btn.addEventListener('click', function() {
+ document.querySelectorAll('.po-filter').forEach(b => b.classList.remove('active'));
+ this.classList.add('active');
+ const status = this.dataset.status;
+ document.querySelectorAll('.po-row').forEach(row => {
+ row.style.display = (status === 'All' || row.dataset.status === status) ? '' : 'none';
+ });
+ });
+});
+document.querySelector('.po-filter[data-status="All"]').click();
+</script>
+{% endblock %}

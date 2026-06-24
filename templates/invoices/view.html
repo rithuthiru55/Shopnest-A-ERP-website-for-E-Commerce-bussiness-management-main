@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ invoice.invoice_number }} – Mini ERP{% endblock %}
+{% block page_title %}Invoice {{ invoice.invoice_number }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+ <div class="col-md-8">
+ <div class="card" id="invoice-print">
+ <div class="card-body p-5">
+ <!-- Header -->
+ <div class="d-flex justify-content-between align-items-start mb-4">
+ <div>
+ <h3 class="fw-bold text-primary mb-1">Mini ERP</h3>
+ <div class="text-muted small">Enterprise Resource Planning</div>
+ </div>
+ <div class="text-end">
+ <h4 class="fw-bold mb-1">INVOICE</h4>
+ <div class="text-muted small">{{ invoice.invoice_number }}</div>
+ <span class="badge fs-6 {% if invoice.status=='Paid' %}bg-success{% elif invoice.status=='Generated' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+ {{ invoice.status }}
+ </span>
+ </div>
+ </div>
+
+ <hr>
+
+ <!-- Bill To + Dates -->
+ <div class="row mb-4">
+ <div class="col-md-6">
+ <div class="text-muted small fw-semibold mb-1 text-uppercase">Bill To</div>
+ <div class="fw-semibold">{{ invoice.full_name }}</div>
+ <div class="text-muted small">{{ invoice.email }}</div>
+ </div>
+ <div class="col-md-6 text-md-end">
+ <div class="text-muted small fw-semibold mb-1 text-uppercase">Invoice Details</div>
+ <div class="small">Invoice Date: <strong>{{ invoice.created_at[:10] if invoice.created_at else '—' }}</strong></div>
+ <div class="small">Order Date: <strong>{{ invoice.order_date[:10] if invoice.order_date else '—' }}</strong></div>
+ <div class="small">Order ID: <strong>#{{ invoice.order_id }}</strong></div>
+ </div>
+ </div>
+
+ <!-- Line Items -->
+ <div class="table-responsive mb-4">
+ <table class="table table-bordered">
+ <thead class="table-dark">
+ <tr><th>Description</th><th class="text-center">Qty</th><th class="text-end">Unit Price</th><th class="text-end">Total</th></tr>
+ </thead>
+ <tbody>
+ <tr>
+ <td>{{ invoice.product_name }}</td>
+ <td class="text-center">{{ invoice.quantity }}</td>
+ <td class="text-end">${{ "%.2f"|format(invoice.price or 0) }}</td>
+ <td class="text-end fw-semibold">${{ "%.2f"|format(invoice.total_amount or 0) }}</td>
+ </tr>
+ </tbody>
+ <tfoot class="table-light">
+ <tr>
+ <td colspan="3" class="text-end fw-bold">Total Amount</td>
+ <td class="text-end fw-bold fs-5">${{ "%.2f"|format(invoice.total_amount or 0) }}</td>
+ </tr>
+ </tfoot>
+ </table>
+ </div>
+
+ <div class="text-muted small text-center border-top pt-3">Thank you for your business!</div>
+ </div>
+ </div>
+
+ <!-- Actions (hidden in print) -->
+ <div class="d-flex gap-2 mt-3 no-print">
+ <a href="{{ url_for('invoices.list_invoices') }}" class="btn btn-outline-secondary">Back</a>
+ <button onclick="window.print()" class="btn btn-outline-primary">Print</button>
+ <a href="{{ url_for('invoices.download_invoice', invoice_id=invoice.id) }}" class="btn btn-outline-success">Download PDF</a>
+ {% if invoice.status != 'Paid' and session.role in ['Admin','Employee'] %}
+ <form method="POST" action="{{ url_for('invoices.mark_paid', invoice_id=invoice.id) }}" class="ms-auto">
+ <button class="btn btn-success">Mark as Paid</button>
+ </form>
+ {% endif %}
+ </div>
+ </div>
+</div>
+
+<style>
+@media print {
+ .no-print, .sidebar, .topbar { display: none !important; }
+ .main-content { margin-left: 0 !important; width: 100% !important; }
+ .content-area { overflow: visible !important; }
+}
+</style>
+{% endblock %}

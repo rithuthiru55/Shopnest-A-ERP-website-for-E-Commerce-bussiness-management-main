@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}HSN Codes & GST Rates – ShopNest ERP{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">HSN Codes & GST Rates</div><div class="page-sub">Assign HSN codes and tax rates to products</div></div>
+ <a href="{{ url_for('gst.gst_settings') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+</div>
+
+<!-- Quick reference -->
+<div class="card mb-3" style="background:linear-gradient(135deg,#1e3a5f,#1a3a6b);border:none">
+ <div class="card-body py-3">
+ <div class="d-flex flex-wrap gap-3 align-items-center">
+ <span style="color:rgba(255,255,255,0.7);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px">Quick HSN Reference:</span>
+ {% for cat, hsn in hsn_ref.items() %}
+ <span style="background:rgba(255,255,255,0.1);color:#fff;padding:4px 10px;border-radius:6px;font-size:12px"><strong>{{ cat }}:</strong> {{ hsn }}</span>
+ {% endfor %}
+ </div>
+ </div>
+</div>
+
+<div class="card">
+ <div class="table-responsive">
+ <table class="table table-hover mb-0">
+ <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>HSN Code</th><th>GST Rate</th><th>Action</th></tr></thead>
+ <tbody>
+ {% for p in products %}
+ <tr>
+ <td style="font-weight:700">{{ p.product_name }}</td>
+ <td><span class="badge" style="background:var(--brand);font-size:10px">{{ p.category or '—' }}</span></td>
+ <td>₹{{ "%.2f"|format(p.price) }}</td>
+ <td>
+ <form method="POST" class="d-flex gap-2 align-items-center" id="form_{{ p.id }}">
+ <input type="hidden" name="product_id" value="{{ p.id }}">
+ <input type="text" name="hsn_code" class="form-control form-control-sm" style="width:110px"
+ value="{{ p.hsn_code or '' }}" placeholder="e.g. 8471">
+ </td>
+ <td>
+ <select name="gst_rate" class="form-select form-select-sm" style="width:100px">
+ {% for rate in gst_rates %}
+ <option value="{{ rate }}" {% if p.gst_rate == rate %}selected{% endif %}>{{ rate }}%</option>
+ {% endfor %}
+ </select>
+ </td>
+ <td>
+ <button type="submit" form="form_{{ p.id }}" class="btn btn-sm btn-outline-primary" style="font-size:11px">
+ Save
+ </button>
+ </form>
+ </td>
+ </tr>
+ {% else %}
+ <tr><td colspan="6" class="text-center text-muted py-4">No products found.</td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+</div>
+{% endblock %}

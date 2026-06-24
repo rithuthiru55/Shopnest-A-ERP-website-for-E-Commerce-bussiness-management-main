@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Track Orders – ShopNest{% endblock %}
+{% block page_title %}Track Orders{% endblock %}
+{% block content %}
+
+<div class="page-header">
+ <div>
+ <div class="page-title">Track My Orders</div>
+ <div class="page-sub">Real-time status of your shipments</div>
+ </div>
+</div>
+
+{% if shipments %}
+<div class="row g-3">
+ {% for s in shipments %}
+ <div class="col-12">
+ <div class="card track-card">
+ <div class="card-body p-0">
+ <!-- Header row -->
+ <div class="d-flex align-items-center justify-content-between p-3 pb-2" style="border-bottom:1px solid var(--border)">
+ <div class="d-flex align-items-center gap-3">
+ <div class="track-icon-wrap
+ {% if s.status == 'Delivered' %}track-delivered
+ {% elif s.status == 'Out for Delivery' %}track-out
+ {% elif s.status in ['Failed', 'Returned', 'Cancelled'] %}track-failed
+ {% else %}track-progress{% endif %}">
+ 
+ </div>
+ <div>
+ <div style="font-weight:700;font-size:14px">{{ s.product_name }}</div>
+ <div style="font-size:11.5px;color:var(--txt-3)">Order #{{ s.order_id }} &nbsp;·&nbsp; {{ s.order_date[:10] if s.order_date else '' }}</div>
+ </div>
+ </div>
+ <div class="text-end">
+ <span class="badge
+ {% if s.status == 'Delivered' %}st-completed
+ {% elif s.status in ['Failed','Returned','Cancelled'] %}st-cancelled
+ {% elif s.status == 'Out for Delivery' %}st-shipped
+ {% else %}st-processing{% endif %}" style="font-size:12px;padding:5px 10px">
+ {{ s.status }}
+ </span>
+ {% if s.tracking_number %}
+ <div style="font-size:11px;color:var(--txt-3);margin-top:4px;font-family:'JetBrains Mono',monospace">{{ s.tracking_number }}</div>
+ {% endif %}
+ </div>
+ </div>
+
+ <!-- Details row -->
+ <div class="p-3">
+ <div class="row g-2 mb-3">
+ <div class="col-6 col-md-3">
+ <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--txt-3)">Carrier</div>
+ <div style="font-size:13px;font-weight:600;margin-top:2px">{{ s.carrier or '—' }}</div>
+ </div>
+ <div class="col-6 col-md-3">
+ <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--txt-3)">Est. Delivery</div>
+ <div style="font-size:13px;font-weight:600;margin-top:2px">{{ s.estimated_delivery[:10] if s.estimated_delivery else 'TBD' }}</div>
+ </div>
+ {% if s.courier_name %}
+ <div class="col-6 col-md-3">
+ <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--txt-3)">Courier</div>
+ <div style="font-size:13px;font-weight:600;margin-top:2px">{{ s.courier_name }}</div>
+ </div>
+ <div class="col-6 col-md-3">
+ <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--txt-3)">Phone</div>
+ <div style="font-size:13px;font-weight:600;margin-top:2px">{{ s.courier_phone or '—' }}</div>
+ </div>
+ {% endif %}
+ </div>
+
+ <!-- Progress steps -->
+ <div class="track-steps">
+ {% set steps = ['Preparing', 'Processing', 'Shipped', 'Out for Delivery', 'Delivered'] %}
+ {% set step_icons = {'Preparing': 'fa-box', 'Processing': 'fa-gear', 'Shipped': 'fa-truck', 'Out for Delivery': 'fa-route', 'Delivered': 'fa-check-circle'} %}
+ {% set current_idx = steps.index(s.status) if s.status in steps else 1 %}
+ {% for step in steps %}
+ {% set idx = loop.index0 %}
+ <div class="track-step {% if idx < current_idx %}done{% elif idx == current_idx %}active{% endif %}">
+ <div class="step-dot">
+ 
+ </div>
+ <div class="step-label">{{ step }}</div>
+ </div>
+ {% if not loop.last %}<div class="step-line {% if idx < current_idx %}done{% endif %}"></div>{% endif %}
+ {% endfor %}
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-st">
+ <div class="empty-ico"></div>
+ <div class="empty-title">No shipments yet</div>
+ <div class="empty-desc">Once your order is shipped, you can track it here</div>
+</div>
+{% endif %}
+
+<style>
+ .track-card { border-radius:14px; overflow:hidden; }
+
+ .track-icon-wrap { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; }
+ .track-delivered { background:rgba(16,185,129,0.12); color:#059669; }
+ .track-out { background:rgba(59,130,246,0.12); color:#2563EB; }
+ .track-failed { background:rgba(239,68,68,0.12); color:#DC2626; }
+ .track-progress { background:rgba(255,107,53,0.12); color:var(--brand); }
+
+ /* Progress bar */
+ .track-steps { display:flex; align-items:flex-start; gap:0; }
+ .track-step { display:flex; flex-direction:column; align-items:center; flex:0 0 auto; width:60px; }
+ .step-line { flex:1; height:3px; background:#E5E7EB; align-self:center; margin-bottom:22px; border-radius:2px; }
+ .step-line.done { background:var(--brand); }
+ .step-dot { width:32px; height:32px; border-radius:50%; background:#F3F4F6; border:2.5px solid #E5E7EB; display:flex; align-items:center; justify-content:center; font-size:12px; color:#9CA3AF; transition:all 0.2s; }
+ .track-step.done .step-dot { background:rgba(16,185,129,0.12); border-color:#10B981; color:#059669; }
+ .track-step.active .step-dot { background:rgba(255,107,53,0.15); border-color:var(--brand); color:var(--brand); box-shadow:0 0 0 4px rgba(255,107,53,0.12); }
+ .step-label { font-size:10px; font-weight:600; color:var(--txt-3); text-align:center; margin-top:5px; white-space:nowrap; }
+ .track-step.done .step-label { color:#059669; }
+ .track-step.active .step-label { color:var(--brand); }
+</style>
+{% endblock %}

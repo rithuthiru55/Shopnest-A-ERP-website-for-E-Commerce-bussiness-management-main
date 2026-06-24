@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Payment History – ShopNest ERP{% endblock %}
+{% block page_title %}Payment History{% endblock %}
+{% block content %}
+
+<div class="page-header">
+ <div>
+ <div class="page-title">Payments</div>
+ <div class="page-sub">All transaction records</div>
+ </div>
+</div>
+
+{% if user.role in ['Admin','Employee'] and stats %}
+<div class="row g-3 mb-4">
+ <div class="col-6 col-md-3">
+ <div class="kpi kpi-green">
+ 
+ <div>
+ <div class="kpi-label">Total Revenue</div>
+ <div class="kpi-value" style="font-size:18px">${{ "%.0f"|format(stats.total_revenue or 0) }}</div>
+ </div>
+ </div>
+ </div>
+ <div class="col-6 col-md-3">
+ <div class="kpi kpi-blue">
+ 
+ <div>
+ <div class="kpi-label">Transactions</div>
+ <div class="kpi-value">{{ stats.total_transactions or 0 }}</div>
+ </div>
+ </div>
+ </div>
+ <div class="col-6 col-md-3">
+ <div class="kpi kpi-orange">
+ 
+ <div>
+ <div class="kpi-label">Failed</div>
+ <div class="kpi-value">{{ stats.failed_count or 0 }}</div>
+ </div>
+ </div>
+ </div>
+ <div class="col-6 col-md-3">
+ <div class="kpi kpi-purple">
+ 
+ <div>
+ <div class="kpi-label">Refunded</div>
+ <div class="kpi-value" style="font-size:18px">${{ "%.0f"|format(stats.refunded_amount or 0) }}</div>
+ </div>
+ </div>
+ </div>
+</div>
+{% endif %}
+
+<div class="card">
+ <div class="card-header d-flex align-items-center justify-content-between">
+ <span>Transaction Ledger</span>
+ <span style="font-size:12px;color:var(--txt-3)">{{ payments|length }} records</span>
+ </div>
+ <div class="card-body p-0">
+ {% if payments %}
+ <div class="table-responsive">
+ <table class="table mb-0">
+ <thead>
+ <tr>
+ <th>Txn ID</th>
+ <th>Order</th>
+ <th>Product</th>
+ {% if user.role != 'User' %}<th>Customer</th>{% endif %}
+ <th>Amount</th>
+ <th>Method</th>
+ <th>Status</th>
+ <th>Date</th>
+ {% if user.role in ['Admin','Employee'] %}<th>Action</th>{% endif %}
+ </tr>
+ </thead>
+ <tbody>
+ {% for p in payments %}
+ <tr>
+ <td>
+ <code style="font-size:11px;color:var(--brand)">{{ p.txn_id or '—' }}</code>
+ </td>
+ <td><strong>#{{ p.order_id }}</strong></td>
+ <td style="font-size:13px">{{ p.product_name }}</td>
+ {% if user.role != 'User' %}
+ <td style="font-size:13px">{{ p.full_name }}</td>
+ {% endif %}
+ <td><strong style="color:var(--brand)">${{ "%.2f"|format(p.amount) }}</strong></td>
+ <td>
+ <span style="font-size:12px">
+ {% if p.payment_method == 'card' %}Card
+ {% elif p.payment_method == 'upi' %}UPI
+ {% elif p.payment_method == 'netbanking' %}NetBank
+ {% elif p.payment_method == 'wallet' %}Wallet
+ {% elif p.payment_method == 'cod' %}COD
+ {% else %}{{ p.payment_method }}{% endif %}
+ </span>
+ </td>
+ <td>
+ <span class="badge
+ {% if p.status == 'Success' %}bg-success
+ {% elif p.status == 'Failed' %}bg-danger
+ {% elif p.status == 'Refunded' %}bg-warning text-dark
+ {% else %}bg-secondary{% endif %}">
+ {{ p.status }}
+ </span>
+ </td>
+ <td style="font-size:12px;color:var(--txt-3)">{{ p.created_at[:16] if p.created_at else '—' }}</td>
+ {% if user.role in ['Admin','Employee'] %}
+ <td>
+ {% if p.status == 'Success' %}
+ <form method="POST" action="{{ url_for('payments.process_refund', payment_id=p.id) }}"
+ onsubmit="return confirm('Process refund for ${{ '%.2f'|format(p.amount) }}?')">
+ <button type="submit" class="btn btn-sm btn-outline-warning" style="font-size:11px">
+ Refund
+ </button>
+ </form>
+ {% else %}—{% endif %}
+ </td>
+ {% endif %}
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ {% else %}
+ <div style="text-align:center;padding:50px;color:var(--txt-3)">
+ 
+ <div>No payment records found.</div>
+ </div>
+ {% endif %}
+ </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Warehouses – ShopNest ERP{% endblock %}
+{% block page_title %}Warehouses{% endblock %}
+{% block content %}
+
+<div class="page-header">
+ <div>
+ <div class="page-title">Multi-Warehouse Management</div>
+ <div class="page-sub">Monitor stock levels, locations, and inventory across all sites</div>
+ </div>
+ <div class="d-flex gap-2">
+ <a href="{{ url_for('warehouse.transfer_stock') }}" class="btn btn-outline-primary btn-sm">
+ Stock Transfer
+ </a>
+ <a href="{{ url_for('warehouse.add_warehouse') }}" class="btn btn-primary btn-sm">
+ Add Warehouse
+ </a>
+ </div>
+</div>
+
+<!-- Summary KPIs -->
+<div class="row g-3 mb-4">
+ <div class="col-6 col-lg-3">
+ <div class="kpi kpi-purple">
+ 
+ <div><div class="kpi-lbl">Total Warehouses</div><div class="kpi-val">{{ warehouses|length }}</div></div>
+ <span class="kpi-sub">Active sites</span>
+ </div>
+ </div>
+ <div class="col-6 col-lg-3">
+ <div class="kpi kpi-neon">
+ 
+ <div><div class="kpi-lbl">Total Stock Units</div><div class="kpi-val">{{ warehouses|sum(attribute='total_units') if warehouses else 0 }}</div></div>
+ <span class="kpi-sub">Across all sites</span>
+ </div>
+ </div>
+ <div class="col-6 col-lg-3">
+ <div class="kpi kpi-blue">
+ 
+ <div><div class="kpi-lbl">Recent Transfers</div><div class="kpi-val">{{ recent_transfers|length if recent_transfers else 0 }}</div></div>
+ <span class="kpi-sub">Last 30 days</span>
+ </div>
+ </div>
+ <div class="col-6 col-lg-3">
+ <div class="kpi kpi-amber">
+ 
+ <div><div class="kpi-lbl">Cities</div><div class="kpi-val">{{ warehouses|map(attribute='city')|unique|list|length if warehouses else 0 }}</div></div>
+ <span class="kpi-sub">Geographic spread</span>
+ </div>
+ </div>
+</div>
+
+<!-- Warehouse Cards -->
+{% if warehouses %}
+<div class="row g-3 mb-4">
+ {% for w in warehouses %}
+ <div class="col-lg-4 col-md-6">
+ <div class="card wh-card h-100">
+ <div class="card-body">
+ <div class="d-flex justify-content-between align-items-start mb-3">
+ <div class="wh-icon">
+ 
+ </div>
+ <div class="d-flex gap-1">
+ <a href="{{ url_for('warehouse.warehouse_detail', wid=w.id) }}" class="act act-view" title="View"></a>
+ <a href="{{ url_for('warehouse.transfer_stock') }}" class="act act-ship" title="Transfer"></a>
+ </div>
+ </div>
+ <div style="font-size:16px;font-weight:800;color:var(--txt);margin-bottom:4px">{{ w.name }}</div>
+ <div style="font-size:12px;color:var(--txt-3);margin-bottom:14px">
+ {{ w.city }}, {{ w.state }}
+ </div>
+
+ <!-- Mini stock bar -->
+ <div class="wh-stock-row">
+ <div class="d-flex justify-content-between mb-1">
+ <span style="font-size:10.5px;font-weight:600;color:var(--txt-3);text-transform:uppercase;letter-spacing:.5px">Stock Level</span>
+ <span style="font-size:12px;font-weight:800;color:var(--txt)">{{ w.total_units or 0 }} units</span>
+ </div>
+ {% set pct = [(w.total_units or 0) / 500 * 100, 100]|min %}
+ <div class="wh-bar-bg">
+ <div class="wh-bar-fill" style="width:{{ pct }}%"></div>
+ </div>
+ </div>
+
+ <div class="wh-meta mt-3">
+ {% if w.manager_name %}
+ <div class="wh-meta-item">{{ w.manager_name }}</div>
+ {% endif %}
+ {% if w.phone %}
+ <div class="wh-meta-item">{{ w.phone }}</div>
+ {% endif %}
+ {% if w.sku_count is defined %}
+ <div class="wh-meta-item">{{ w.sku_count or 0 }} SKUs</div>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+ </div>
+ {% endfor %}
+</div>
+{% else %}
+<div class="card mb-4">
+ <div class="card-body">
+ <div class="empty-st">
+ <div class="empty-ico"></div>
+ <div class="empty-title">No warehouses yet</div>
+ <div class="empty-desc mb-3">Add your first warehouse to start tracking inventory by location</div>
+ <a href="{{ url_for('warehouse.add_warehouse') }}" class="btn btn-primary btn-sm">
+ Add First Warehouse
+ </a>
+ </div>
+ </div>
+</div>
+{% endif %}
+
+<!-- Recent Transfers -->
+{% if recent_transfers %}
+<div class="card">
+ <div class="card-header">Recent Stock Transfers</div>
+ <div class="table-responsive">
+ <table class="table mb-0">
+ <thead><tr><th>Product</th><th>From</th><th>To</th><th class="text-center">Qty</th><th>Status</th><th>Date</th></tr></thead>
+ <tbody>
+ {% for t in recent_transfers[:15] %}
+ <tr>
+ <td style="font-weight:600;font-size:13px">{{ t.product_name }}</td>
+ <td><span class="chip chip-amber" style="font-size:10.5px">{{ t.from_warehouse }}</span></td>
+ <td><span class="chip chip-green" style="font-size:10.5px">{{ t.to_warehouse }}</span></td>
+ <td class="text-center"><span class="badge st-shipped">{{ t.quantity }}</span></td>
+ <td><span class="badge {% if t.status=='Completed' %}st-completed{% elif t.status=='Pending' %}st-pending{% else %}st-processing{% endif %}">{{ t.status }}</span></td>
+ <td style="font-size:12px;color:var(--txt-3)">{{ t.created_at[:10] if t.created_at else '—' }}</td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+</div>
+{% endif %}
+
+<style>
+.wh-card { transition: transform .15s, box-shadow .15s; border: 1px solid var(--border); }
+.wh-card:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(201,169,110,.12); }
+.wh-icon {
+ width: 44px; height: 44px; border-radius: 12px;
+ background: linear-gradient(135deg, rgba(201,169,110,.15), rgba(201,169,110,.06));
+ display: flex; align-items: center; justify-content: center;
+ font-size: 18px; color: var(--brand);
+}
+.wh-bar-bg { height: 6px; background: #F3F4F6; border-radius: 3px; overflow: hidden; }
+.wh-bar-fill{ height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--brand), #C9A96E); transition: width .5s ease; }
+.wh-meta { display: flex; flex-wrap: wrap; gap: 5px 14px; }
+.wh-meta-item { font-size: 11.5px; color: var(--txt-3); display: flex; align-items: center; gap: 5px; }
+.wh-meta-item i { color: var(--txt-3); width: 12px; text-align: center; }
+.wh-stock-row { background: #FAFBFD; border-radius: 10px; padding: 10px 12px; }
+</style>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Audit Log – ShopNest ERP{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">Audit Log</div><div class="page-sub">Complete trail of all system actions</div></div>
+ <button onclick="window.print()" class="btn btn-sm btn-outline-secondary">Print</button>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-3">
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-blue">
+ <div><div class="kpi-label">Total Actions</div><div class="kpi-value">{{ stats.total or 0 }}</div></div>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-purple">
+ <div><div class="kpi-label">Unique Users</div><div class="kpi-value">{{ stats.unique_users or 0 }}</div></div>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-green">
+ <div><div class="kpi-label">Creates</div><div class="kpi-value">{{ stats.creates or 0 }}</div></div>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-rose">
+ <div><div class="kpi-label">Deletes</div><div class="kpi-value">{{ stats.deletes or 0 }}</div></div>
+ </div>
+ </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-3">
+ <div class="card-body py-2">
+ <form method="GET" class="d-flex gap-2 flex-wrap align-items-end">
+ <div>
+ <label class="form-label mb-1" style="font-size:12px">Action Type</label>
+ <select name="action" class="form-select form-select-sm" style="width:180px">
+ <option value="">All Actions</option>
+ {% for a in actions %}
+ <option value="{{ a.action }}" {% if action_filter == a.action %}selected{% endif %}>{{ a.action }}</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div>
+ <label class="form-label mb-1" style="font-size:12px">User</label>
+ <select name="user_id" class="form-select form-select-sm" style="width:160px">
+ <option value="">All Users</option>
+ {% for u in users %}
+ <option value="{{ u.id }}" {% if user_filter == u.id|string %}selected{% endif %}>{{ u.full_name }}</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div>
+ <label class="form-label mb-1" style="font-size:12px">Entity</label>
+ <input type="text" name="entity" class="form-control form-control-sm" style="width:130px" value="{{ entity_filter }}" placeholder="e.g. orders">
+ </div>
+ <div>
+ <label class="form-label mb-1" style="font-size:12px">Show</label>
+ <select name="limit" class="form-select form-select-sm" style="width:100px">
+ <option value="100">100</option>
+ <option value="200" selected>200</option>
+ <option value="500">500</option>
+ </select>
+ </div>
+ <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+ <a href="{{ url_for('audit.audit_log') }}" class="btn btn-outline-secondary btn-sm">Clear</a>
+ </form>
+ </div>
+</div>
+
+<!-- Log Table -->
+<div class="card">
+ <div class="table-responsive">
+ <table class="table table-hover mb-0" style="font-size:12px">
+ <thead>
+ <tr><th>#</th><th>Time</th><th>User</th><th>Role</th><th>Action</th><th>Entity</th><th>ID</th><th>IP</th><th>Details</th></tr>
+ </thead>
+ <tbody>
+ {% for log in logs %}
+ <tr>
+ <td style="color:var(--txt-3)">{{ log.id }}</td>
+ <td style="white-space:nowrap;color:var(--txt-2)">
+ <div>{{ log.created_at[:10] if log.created_at else '' }}</div>
+ <div style="color:var(--txt-3)">{{ log.created_at[11:19] if log.created_at else '' }}</div>
+ </td>
+ <td>
+ <div style="font-weight:700">{{ log.full_name or 'System' }}</div>
+ <div style="color:var(--txt-3)">@{{ log.username or '' }}</div>
+ </td>
+ <td>
+ {% set role_colors = {'Admin':'danger','Manager':'warning','Employee':'info','User':'secondary'} %}
+ <span class="badge bg-{{ role_colors.get(log.role, 'secondary') }}" style="font-size:10px">{{ log.role or '—' }}</span>
+ </td>
+ <td>
+ {% set color = action_colors.get(log.action, '#6B7280') if action_colors is defined else '#6B7280' %}
+ <div class="d-flex align-items-center gap-1">
+ 
+ <span style="font-weight:600;font-size:11px">{{ log.action }}</span>
+ </div>
+ </td>
+ <td><code style="font-size:10px">{{ log.entity_type or '—' }}</code></td>
+ <td style="color:var(--txt-3)">{{ log.entity_id or '—' }}</td>
+ <td style="color:var(--txt-3);font-size:11px">{{ log.ip_address or '—' }}</td>
+ <td>
+ {% if log.old_values or log.new_values %}
+ <button class="btn btn-xs btn-outline-secondary" style="font-size:10px;padding:1px 7px"
+ onclick="showDetails({{ log.id }})">
+ View
+ </button>
+ {% else %}—{% endif %}
+ </td>
+ </tr>
+ {% else %}
+ <tr><td colspan="9" class="text-center text-muted py-5">
+ No audit logs found.
+ </td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1">
+ <div class="modal-dialog"><div class="modal-content">
+ <div class="modal-header">
+ <h5 class="modal-title">Audit Entry Details</h5>
+ <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+ </div>
+ <div class="modal-body" id="detailsBody" style="font-size:13px">Loading…</div>
+ <div class="modal-footer"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button></div>
+ </div></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showDetails(logId) {
+ document.getElementById('detailsBody').innerHTML = '<div class="text-center py-3"> Loading…</div>';
+ const modal = new bootstrap.Modal(document.getElementById('detailsModal'));
+ modal.show();
+
+ fetch(`/audit/${logId}`)
+ .then(r => r.json())
+ .then(d => {
+ let html = `
+ <div class="mb-2"><strong>Action:</strong> ${d.action}</div>
+ <div class="mb-2"><strong>User:</strong> ${d.user || 'System'} (${d.role || ''})</div>
+ <div class="mb-2"><strong>Entity:</strong> ${d.entity_type || '—'} #${d.entity_id || '—'}</div>
+ <div class="mb-2"><strong>IP:</strong> ${d.ip || '—'}</div>
+ <div class="mb-3"><strong>Time:</strong> ${d.timestamp || '—'}</div>
+ `;
+ if (d.old_values) {
+ html += `<div class="mb-2"><strong>Before:</strong><pre class="p-2 rounded mt-1" style="background:var(--body-bg);font-size:11px;max-height:150px;overflow:auto">${JSON.stringify(d.old_values, null, 2)}</pre></div>`;
+ }
+ if (d.new_values) {
+ html += `<div class="mb-2"><strong>After:</strong><pre class="p-2 rounded mt-1" style="background:var(--body-bg);font-size:11px;max-height:150px;overflow:auto">${JSON.stringify(d.new_values, null, 2)}</pre></div>`;
+ }
+ document.getElementById('detailsBody').innerHTML = html;
+ })
+ .catch(() => { document.getElementById('detailsBody').innerHTML = 'Error loading details.'; });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Receive Goods (GRN) – {{ po.po_number }}{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div>
+ <div class="page-title">Goods Received Note</div>
+ <div class="page-sub">{{ po.po_number }} — {{ po.supplier_name }}</div>
+ </div>
+ <a href="{{ url_for('purchase.view_po', id=po.id) }}" class="btn btn-sm btn-outline-secondary">Back to PO</a>
+</div>
+
+<form method="POST">
+ <div class="row g-3">
+ <div class="col-lg-8">
+ <div class="card mb-3">
+ <div class="card-header">Receipt Details</div>
+ <div class="card-body">
+ <div class="row g-3">
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Received Date *</label>
+ <input type="date" name="received_date" class="form-control" value="{{ today }}" required>
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Notes</label>
+ <input type="text" name="notes" class="form-control" placeholder="Condition of goods, remarks…">
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="card">
+ <div class="card-header">Items to Receive</div>
+ <div class="table-responsive">
+ <table class="table mb-0">
+ <thead>
+ <tr><th>Product</th><th>Ordered Qty</th><th>Previously Received</th><th>Pending</th><th>Receive Now *</th><th>Unit Price</th></tr>
+ </thead>
+ <tbody>
+ {% for item in items %}
+ <tr>
+ <input type="hidden" name="item_id[]" value="{{ item.id }}">
+ <td><div style="font-weight:700">{{ item.product_name }}</div><div style="font-size:11px;color:var(--txt-3)">Stock: {{ item.current_stock }}</div></td>
+ <td>{{ item.quantity }}</td>
+ <td style="color:#059669;font-weight:600">{{ item.quantity - item.pending_qty }}</td>
+ <td style="color:#DC2626;font-weight:600">{{ item.pending_qty }}</td>
+ <td>
+ <input type="number" name="received_qty[]" class="form-control form-control-sm"
+ min="0" max="{{ item.pending_qty }}" value="{{ item.pending_qty }}"
+ style="width:80px" required>
+ </td>
+ <td>₹{{ "%.2f"|format(item.unit_price) }}</td>
+ </tr>
+ {% else %}
+ <tr><td colspan="6" class="text-center text-muted py-3">All items already received.</td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+
+ <div class="col-lg-4">
+ <div class="card sticky-top" style="top:80px">
+ <div class="card-header">What happens next?</div>
+ <div class="card-body">
+ <ul style="font-size:13px;color:var(--txt-2);padding-left:18px;margin:0">
+ <li class="mb-2">A GRN number will be auto-generated</li>
+ <li class="mb-2"><strong style="color:#059669">Stock will be automatically updated</strong> in inventory</li>
+ <li class="mb-2">PO status changes to Partial or Completed</li>
+ <li class="mb-2">You can record supplier payment after receiving</li>
+ </ul>
+ <hr>
+ <button type="submit" class="btn btn-primary w-100 py-2">
+ Confirm Receipt & Update Stock
+ </button>
+ </div>
+ </div>
+ </div>
+ </div>
+</form>
+{% endblock %}

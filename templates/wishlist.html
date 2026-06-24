@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist – ShopNest ERP{% endblock %}
+{% block page_title %}Wishlist{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">My Wishlist</div><div class="page-sub">Products saved for later</div></div>
+</div>
+<div class="card">
+ <div class="card-body p-0">
+ {% if wishlist_items %}
+ <div class="table-responsive">
+ <table class="table mb-0">
+ <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Added</th><th>Actions</th></tr></thead>
+ <tbody>
+ {% for item in wishlist_items %}
+ <tr>
+ <td style="font-weight:600">{{ item.product_name }}</td>
+ <td><span class="badge" style="background:#F3F4F6;color:var(--txt-2)">{{ item.category or '—' }}</span></td>
+ <td><strong style="color:var(--brand)">${{ "%.2f"|format(item.price or 0) }}</strong></td>
+ <td>
+ {% set stock = item.stock if item.stock is defined else item.quantity %}
+ {% if stock and stock > 0 %}
+ <span class="badge st-instock">In Stock ({{ stock }})</span>
+ {% else %}
+ <span class="badge st-outstock">Out of Stock</span>
+ {% endif %}
+ </td>
+ <td style="font-size:12px;color:var(--txt-3)">{{ item.added_at[:10] if item.added_at else '—' }}</td>
+ <td>
+ <div class="d-flex gap-1">
+ <a href="{{ url_for('inventory.buy_product', id=item.product_id) }}" class="act act-edit" title="Buy Now"></a>
+ <form method="POST" action="{{ url_for('wishlist.remove_from_wishlist', product_id=item.product_id) }}" class="d-inline">
+ <button class="act act-del" title="Remove from Wishlist"></button>
+ </form>
+ </div>
+ </td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ {% else %}
+ <div class="empty-st">
+ <div class="empty-ico"></div>
+ <div class="empty-title">Your wishlist is empty</div>
+ <div class="empty-desc"><a href="{{ url_for('inventory.store') }}">Browse products →</a></div>
+ </div>
+ {% endif %}
+ </div>
+</div>
+{% endblock %}

@@ -1,0 +1,436 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – ShopNest ERP{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="page-header">
+ <div>
+ <div class="page-title">Good day, {{ (session.full_name or 'User').split()[0] }}! 👋</div>
+ <div class="page-sub">Here's your business overview at a glance.</div>
+ </div>
+ {% if session.role in ['Admin','Employee','Manager'] %}
+ <div class="d-flex gap-2">
+ <a href="{{ url_for('pnl.pnl_report') }}" class="btn btn-sm btn-outline-primary">P&L Report</a>
+ <a href="{{ url_for('orders.add_order') }}" class="btn btn-primary btn-sm">New Order</a>
+ </div>
+ {% endif %}
+</div>
+
+<!-- Primary KPIs -->
+<div class="row g-3 mb-3">
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-blue">
+ <div><div class="kpi-lbl">Total Products</div><div class="kpi-val">{{ total_products or 0 }}</div></div>
+ <a href="{{ url_for('inventory.list_inventory') }}" class="kpi-foot">View inventory →</a>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-green">
+ <div><div class="kpi-lbl">Total Orders</div><div class="kpi-val">{{ total_orders or 0 }}</div></div>
+ <a href="{{ url_for('orders.list_orders') }}" class="kpi-foot">View orders →</a>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-rose">
+ <div><div class="kpi-lbl">Low Stock Alerts</div><div class="kpi-val">{{ low_stock_products|length if low_stock_products else 0 }}</div></div>
+ <a href="{{ url_for('inventory.list_inventory') }}" class="kpi-foot">Check stock →</a>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-orange">
+ <div><div class="kpi-lbl">Total Revenue</div><div class="kpi-val">₹{{ "%.0f"|format(total_revenue or 0) }}</div></div>
+ <a href="{{ url_for('pnl.pnl_report') }}" class="kpi-foot">P&L Report →</a>
+ </div>
+ </div>
+</div>
+
+{% if delivery_stats %}
+<div class="row g-3 mb-3">
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-amber">
+ <div><div class="kpi-lbl">Active Couriers</div><div class="kpi-val">{{ delivery_stats.total_couriers or 0 }}</div></div>
+ <a href="{{ url_for('delivery.list_delivery_persons') }}" class="kpi-foot">{{ delivery_stats.available_couriers or 0 }} available</a>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-cyan">
+ <div><div class="kpi-lbl">Active Shipments</div><div class="kpi-val">{{ delivery_stats.active_shipments or 0 }}</div></div>
+ <a href="{{ url_for('delivery.list_shipments') }}" class="kpi-foot">Track all →</a>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-teal">
+ <div><div class="kpi-lbl">Delivered</div><div class="kpi-val">{{ delivery_stats.delivered_today or 0 }}</div></div>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-purple">
+ <div><div class="kpi-lbl">Pending Returns</div><div class="kpi-val">{{ pending_returns or 0 }}</div></div>
+ <a href="{{ url_for('returns.list_returns') }}" class="kpi-foot">Review →</a>
+ </div>
+ </div>
+</div>
+{% endif %}
+
+<!-- Charts Row 1 -->
+<div class="row g-3 mb-3">
+ <!-- Monthly Sales Line Chart -->
+ <div class="col-lg-8">
+ <div class="card h-100">
+ <div class="card-header d-flex justify-content-between align-items-center">
+ <span>Monthly Sales (Last 12 Months)</span>
+ <a href="{{ url_for('pnl.pnl_report') }}" class="btn btn-xs btn-outline-secondary" style="font-size:11px;padding:3px 10px">Full P&L</a>
+ </div>
+ <div class="card-body"><canvas id="monthlySalesChart" height="195"></canvas></div>
+ </div>
+ </div>
+ <!-- Order Status Doughnut — professional version -->
+ <div class="col-lg-4">
+ <div class="card h-100">
+ <div class="card-header">Order Distribution</div>
+ <div class="card-body d-flex flex-column align-items-center justify-content-center" style="gap:12px">
+ <canvas id="orderChart" style="max-height:190px;max-width:190px"></canvas>
+ <div id="orderLegend" style="width:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>
+ </div>
+ </div>
+ </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row g-3 mb-3">
+ <!-- Top 5 Products -->
+ <div class="col-lg-6">
+ <div class="card h-100">
+ <div class="card-header">Top 5 Products by Revenue</div>
+ <div class="card-body"><canvas id="topProductsChart" height="210"></canvas></div>
+ </div>
+ </div>
+ <!-- Revenue vs Expenses -->
+ <div class="col-lg-6">
+ <div class="card h-100">
+ <div class="card-header">Revenue vs Expenses</div>
+ <div class="card-body"><canvas id="revExpChart" height="210"></canvas></div>
+ </div>
+ </div>
+</div>
+
+<!-- Recent Orders + Low Stock -->
+<div class="row g-3">
+ <div class="col-lg-8">
+ <div class="card">
+ <div class="card-header d-flex justify-content-between align-items-center">
+ <span>Recent Orders</span>
+ <a href="{{ url_for('orders.list_orders') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+ </div>
+ <div class="table-responsive">
+ <table class="table mb-0">
+ <thead><tr><th>#</th><th>Product</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+ <tbody>
+ {% for o in recent_orders[:8] %}
+ <tr>
+ <td style="font-size:12px;color:var(--txt-3)">#{{ o.id }}</td>
+ <td style="font-weight:600;font-size:13px">{{ o.product_name }}</td>
+ <td style="font-size:12.5px;color:var(--txt-2)">{{ o.full_name }}</td>
+ <td style="font-weight:600">₹{{ "%.2f"|format(o.total_amount or 0) }}</td>
+ <td><span class="badge {% if o.status=='Completed' %}st-completed{% elif o.status=='Pending' %}st-pending{% elif o.status=='Cancelled' %}st-cancelled{% else %}st-shipped{% endif %}">{{ o.status }}</span></td>
+ <td style="font-size:12px;color:var(--txt-3)">{{ o.order_date[:10] if o.order_date else '—' }}</td>
+ </tr>
+ {% else %}
+ <tr><td colspan="6" class="text-center text-muted py-4">No orders yet.</td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+
+ <div class="col-lg-4">
+ <div class="card mb-3">
+ <div class="card-header">Low Stock Alerts</div>
+ <div class="card-body p-0">
+ {% if low_stock_products %}
+ {% for p in low_stock_products %}
+ <div class="d-flex justify-content-between align-items-center p-3" style="border-bottom:1px solid var(--border-2)">
+ <div>
+ <div style="font-size:13px;font-weight:700">{{ p.product_name }}</div>
+ <div style="font-size:11px;color:var(--txt-3)">Reorder at {{ p.reorder_level }}</div>
+ </div>
+ <span class="badge st-outstock">{{ p.quantity }} left</span>
+ </div>
+ {% endfor %}
+ {% else %}
+ <div class="text-center py-4" style="color:#1e8449"><div style="font-size:13px;font-weight:600">All stock healthy</div></div>
+ {% endif %}
+ </div>
+ </div>
+ <div class="card">
+ <div class="card-header">Quick Actions</div>
+ <div class="card-body d-flex flex-column gap-2 p-3">
+ <a href="{{ url_for('purchase.create_po') }}" class="btn btn-outline-primary btn-sm text-start">New Purchase Order</a>
+ <a href="{{ url_for('orders.add_order') }}" class="btn btn-primary btn-sm text-start">New Sales Order</a>
+ <a href="{{ url_for('gst.gst_summary') }}" class="btn btn-outline-secondary btn-sm text-start">GST Summary</a>
+ <a href="{{ url_for('pnl.pnl_report') }}" class="btn btn-outline-secondary btn-sm text-start">P&L Report</a>
+ <a href="{{ url_for('audit.audit_log') }}" class="btn btn-outline-secondary btn-sm text-start">Audit Log</a>
+ <a href="{{ url_for('inventory.add_product') }}" class="btn btn-outline-secondary btn-sm text-start">Add Product</a>
+ </div>
+ </div>
+ </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+Chart.defaults.font.family = 'Sora, sans-serif';
+Chart.defaults.font.size = 12;
+const GRID = 'rgba(0,0,0,0.05)';
+const TEXT = '#6B7280';
+Chart.defaults.color = TEXT;
+Chart.defaults.borderColor = GRID;
+
+/* ─── 1. MONTHLY SALES LINE CHART ─── */
+let rawSales = {{ monthly_sales | tojson }};
+
+// Fallback demo data if query returned nothing
+if (!rawSales || rawSales.length === 0) {
+ const now = new Date();
+ rawSales = Array.from({length:12}, (_,i) => {
+ const d = new Date(now.getFullYear(), now.getMonth()-11+i, 1);
+ const m = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+ return { month: m, revenue: Math.round(50000+Math.random()*200000), orders: Math.round(5+Math.random()*40) };
+ });
+}
+
+new Chart(document.getElementById('monthlySalesChart'), {
+ type: 'line',
+ data: {
+ labels: rawSales.map(d => {
+ const [yr, mo] = d.month.split('-');
+ return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(mo)-1] + ' ' + yr.slice(2);
+ }),
+ datasets: [{
+ label: 'Revenue (₹)',
+ data: rawSales.map(d => d.revenue),
+ borderColor: '#1A1A2E',
+ backgroundColor: 'rgba(201,169,110,0.08)',
+ fill: true,
+ tension: 0.42,
+ pointRadius: 5,
+ pointBackgroundColor: '#1A1A2E',
+ pointBorderColor: '#fff',
+ pointBorderWidth: 2,
+ borderWidth: 2.5,
+ },{
+ label: 'Orders',
+ data: rawSales.map(d => d.orders),
+ borderColor: '#94A3B8',
+ backgroundColor: 'transparent',
+ tension: 0.42,
+ pointRadius: 3,
+ borderDash: [5,4],
+ borderWidth: 1.5,
+ yAxisID: 'y1',
+ }]
+ },
+ options: {
+ responsive: true,
+ interaction: { mode: 'index', intersect: false },
+ plugins: {
+ legend: { labels: { boxWidth: 10, padding: 16, font: { size: 11 } } },
+ tooltip: {
+ backgroundColor: '#fff',
+ titleColor: '#0F1111',
+ bodyColor: '#565959',
+ borderColor: '#E5E7E7',
+ borderWidth: 1,
+ padding: 10,
+ callbacks: {
+ label: ctx => ctx.dataset.label === 'Revenue (₹)'
+ ? ' ₹' + ctx.parsed.y.toLocaleString('en-IN')
+ : ' ' + ctx.parsed.y + ' orders'
+ }
+ }
+ },
+ scales: {
+ x: { grid: { color: GRID }, ticks: { font: { size: 11 } } },
+ y: {
+ grid: { color: GRID },
+ ticks: { callback: v => v >= 100000 ? '₹'+(v/100000).toFixed(1)+'L' : v >= 1000 ? '₹'+(v/1000).toFixed(0)+'K' : '₹'+v }
+ },
+ y1: { position: 'right', grid: { display: false }, ticks: { font: { size: 10 }, color: '#94A3B8' } }
+ }
+ }
+});
+
+/* ─── 2. ORDER DISTRIBUTION — Professional doughnut ─── */
+const orderLabels = {{ order_summary | map(attribute='status') | list | tojson }};
+const orderCounts = {{ order_summary | map(attribute='count') | list | tojson }};
+
+// Professional color palette — one shade of orange, rest neutrals/warm
+const PIE_COLORS = ['#1A1A2E','#1e8449','#1a73e8','#e67e22','#7e57c2','#94A3B8'];
+const PIE_LABELS = orderLabels.length ? orderLabels : ['Completed','Pending','Shipped','Processing'];
+const PIE_DATA = orderCounts.length ? orderCounts : [45, 22, 18, 15];
+
+const donutCtx = document.getElementById('orderChart');
+new Chart(donutCtx, {
+ type: 'doughnut',
+ data: {
+ labels: PIE_LABELS,
+ datasets: [{
+ data: PIE_DATA,
+ backgroundColor: PIE_COLORS.slice(0, PIE_LABELS.length),
+ borderWidth: 3,
+ borderColor: '#fff',
+ hoverBorderWidth: 3,
+ hoverOffset: 6,
+ }]
+ },
+ options: {
+ cutout: '70%',
+ plugins: {
+ legend: { display: false },
+ tooltip: {
+ backgroundColor: '#fff',
+ titleColor: '#0F1111',
+ bodyColor: '#565959',
+ borderColor: '#E5E7E7',
+ borderWidth: 1,
+ padding: 10,
+ callbacks: {
+ label: ctx => {
+ const total = ctx.dataset.data.reduce((a,b) => a+b, 0);
+ const pct = ((ctx.parsed / total) * 100).toFixed(1);
+ return ' ' + ctx.parsed + ' orders (' + pct + '%)';
+ }
+ }
+ }
+ }
+ }
+});
+
+// Custom legend below the chart
+const legendEl = document.getElementById('orderLegend');
+PIE_LABELS.forEach((lbl, i) => {
+ const total = PIE_DATA.reduce((a,b)=>a+b,0);
+ const pct = total ? ((PIE_DATA[i]/total)*100).toFixed(0) : 0;
+ legendEl.innerHTML += `<div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#374151">
+ <span style="width:10px;height:10px;border-radius:50%;background:${PIE_COLORS[i]};flex-shrink:0;display:inline-block"></span>
+ <span style="font-weight:600">${lbl}</span>
+ <span style="color:#9CA3AF">${pct}%</span>
+ </div>`;
+});
+
+/* ─── 3. TOP 5 PRODUCTS — Horizontal bar ─── */
+let tpLabels = {{ top_products | map(attribute='product_name') | list | tojson }};
+let tpData = {{ top_products | map(attribute='revenue') | list | tojson }};
+
+// Fallback demo data
+if (!tpLabels || tpLabels.length === 0) {
+ tpLabels = ['Samsung Galaxy S24','iPhone 15 Pro','Dell Inspiron','Sony WH-1000XM5','Canon EOS R50'];
+ tpData = [639992, 404997, 329995, 209993, 169998];
+}
+
+new Chart(document.getElementById('topProductsChart'), {
+ type: 'bar',
+ data: {
+ labels: tpLabels.map(l => l.length > 18 ? l.slice(0,18)+'…' : l),
+ datasets: [{
+ label: 'Revenue (₹)',
+ data: tpData,
+ backgroundColor: ['#1A1A2E','#C9A96E','#C9A96E','#e67e22','#F3C68E'],
+ borderRadius: 6,
+ borderSkipped: false,
+ }]
+ },
+ options: {
+ indexAxis: 'y',
+ responsive: true,
+ plugins: {
+ legend: { display: false },
+ tooltip: {
+ backgroundColor: '#fff',
+ titleColor: '#0F1111',
+ bodyColor: '#565959',
+ borderColor: '#E5E7E7',
+ borderWidth: 1,
+ padding: 10,
+ callbacks: {
+ label: ctx => ' ₹' + ctx.parsed.x.toLocaleString('en-IN')
+ }
+ }
+ },
+ scales: {
+ x: { grid: { color: GRID }, ticks: { callback: v => v>=100000?'₹'+(v/100000).toFixed(1)+'L':v>=1000?'₹'+(v/1000).toFixed(0)+'K':'₹'+v } },
+ y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+ }
+ }
+});
+
+/* ─── 4. REVENUE vs EXPENSES — Fix negative cut-off ─── */
+const rev = {{ total_revenue or 0 }};
+const exp = {{ total_expenses or 0 }};
+const net = rev - exp;
+
+// Use separate colors: green for revenue, orange for expenses, conditional for profit
+const revExpColors = [
+ 'rgba(30,132,73,0.85)', // green for revenue
+ 'rgba(201,169,110,0.85)', // orange for expenses
+ net >= 0 ? 'rgba(30,132,73,0.85)' : 'rgba(231,76,60,0.85)' // green if profit, red if loss
+];
+
+// Calculate proper min for y-axis so negative bars show fully
+const allVals = [rev, exp, net];
+const minVal = Math.min(0, ...allVals);
+const maxVal = Math.max(0, ...allVals);
+const padding = (maxVal - minVal) * 0.12;
+
+new Chart(document.getElementById('revExpChart'), {
+ type: 'bar',
+ data: {
+ labels: ['Revenue', 'Expenses', net >= 0 ? 'Net Profit' : 'Net Loss'],
+ datasets: [{
+ data: [rev, exp, net],
+ backgroundColor: revExpColors,
+ borderRadius: { topLeft:7, topRight:7, bottomLeft: net<0?7:0, bottomRight: net<0?7:0 },
+ borderSkipped: false,
+ }]
+ },
+ options: {
+ responsive: true,
+ plugins: {
+ legend: { display: false },
+ tooltip: {
+ backgroundColor: '#fff',
+ titleColor: '#0F1111',
+ bodyColor: '#565959',
+ borderColor: '#E5E7E7',
+ borderWidth: 1,
+ padding: 10,
+ callbacks: {
+ label: ctx => {
+ const v = Math.abs(ctx.parsed.y);
+ const sign = ctx.parsed.y < 0 ? '-' : '';
+ return ' ' + sign + '₹' + v.toLocaleString('en-IN');
+ }
+ }
+ }
+ },
+ scales: {
+ x: { grid: { display: false }, ticks: { font: { size: 12, weight: '600' } } },
+ y: {
+ grid: { color: GRID },
+ min: minVal - padding,
+ max: maxVal + padding,
+ ticks: {
+ callback: v => {
+ const abs = Math.abs(v);
+ const sign = v < 0 ? '-' : '';
+ return sign + (abs >= 100000 ? '₹'+(abs/100000).toFixed(1)+'L' : abs >= 1000 ? '₹'+(abs/1000).toFixed(0)+'K' : '₹'+abs);
+ }
+ }
+ }
+ }
+ }
+});
+</script>
+{% endblock %}

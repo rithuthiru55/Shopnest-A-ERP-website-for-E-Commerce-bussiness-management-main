@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Buy {{ product.product_name }} – ShopNest{% endblock %}
+{% block page_title %}Place Order{% endblock %}
+{% block content %}
+
+<div class="page-header">
+ <div>
+ <div class="page-title">Place Order</div>
+ <div class="page-sub">Complete your purchase</div>
+ </div>
+ <a href="{{ url_for('inventory.store') }}" class="btn btn-sm btn-outline-secondary">
+ Back to Store
+ </a>
+</div>
+
+<div class="row g-3" style="max-width:860px">
+ <!-- Product Summary -->
+ <div class="col-md-4">
+ <div class="card h-auto">
+ <div class="card-body text-center p-4">
+ {% if product.image_url and product.image_url != '/static/default-product.png' %}
+ <img src="{{ product.image_url }}" alt="{{ product.product_name }}"
+ style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:14px"
+ onerror="this.style.display='none'">
+ {% else %}
+ <div style="height:140px;background:linear-gradient(135deg,#F8F9FC,#F0F2F8);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px">
+ 
+ </div>
+ {% endif %}
+ {% if product.category %}
+ <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--brand);margin-bottom:4px">{{ product.category }}</div>
+ {% endif %}
+ <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px">{{ product.product_name }}</div>
+ {% if product.description %}
+ <div style="font-size:12px;color:var(--txt-3);line-height:1.5;margin-bottom:10px">{{ product.description }}</div>
+ {% endif %}
+ <div style="font-size:24px;font-weight:800;color:var(--brand)">${{ "%.2f"|format(product.price or 0) }}</div>
+ <div style="font-size:12px;color:var(--txt-3);margin-top:4px">
+ {{ product.quantity }} in stock
+ </div>
+ {% if product.supplier %}
+ <div style="font-size:11.5px;color:var(--txt-3);margin-top:4px">Sold by: {{ product.supplier }}</div>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+
+ <!-- Order Form -->
+ <div class="col-md-8">
+ <div class="card">
+ <div class="card-header">Order Details</div>
+ <div class="card-body">
+ <form method="POST" id="orderForm">
+ <input type="hidden" name="product_id" value="{{ product.id }}">
+
+ <div class="row g-3">
+ <div class="col-sm-6">
+ <label class="form-label">Quantity *</label>
+ <input type="number" name="quantity" id="qtyInput" class="form-control" min="1" max="{{ product.quantity }}"
+ value="1" required oninput="updateSummary()">
+ <div style="font-size:11px;color:var(--txt-3);margin-top:4px">Max: {{ product.quantity }}</div>
+ </div>
+ <div class="col-sm-6">
+ <label class="form-label">Subtotal</label>
+ <div class="form-control" id="subtotalDisplay" style="background:#F9FAFB;font-weight:700;color:var(--brand)">
+ ${{ "%.2f"|format(product.price or 0) }}
+ </div>
+ </div>
+
+ <div class="col-12">
+ <label class="form-label">Delivery Address *</label>
+ <textarea name="delivery_address" class="form-control" rows="2"
+ placeholder="Enter your delivery address…" required></textarea>
+ </div>
+
+ <div class="col-12">
+ <label class="form-label">Coupon Code <span style="color:var(--txt-3);font-weight:400">(optional)</span></label>
+ <div class="d-flex gap-2">
+ <input type="text" id="couponInput" class="form-control" placeholder="Enter coupon code" style="text-transform:uppercase">
+ <button type="button" class="btn btn-outline-secondary btn-sm px-3" onclick="applyCoupon()">Apply</button>
+ </div>
+ <div id="couponMsg" style="font-size:12px;margin-top:5px"></div>
+ <input type="hidden" name="coupon_code" id="couponCodeHidden">
+ </div>
+
+ <!-- Order Summary Box -->
+ <div class="col-12">
+ <div style="background:#F8F9FC;border:1.5px solid var(--border);border-radius:10px;padding:14px">
+ <div class="d-flex justify-content-between mb-1" style="font-size:13px">
+ <span style="color:var(--txt-2)">Subtotal</span>
+ <span id="summarySubtotal">${{ "%.2f"|format(product.price or 0) }}</span>
+ </div>
+ <div class="d-flex justify-content-between mb-2" style="font-size:13px" id="discountRow" style="display:none!important">
+ <span style="color:#059669">Discount</span>
+ <span style="color:#059669" id="summaryDiscount">-$0.00</span>
+ </div>
+ <hr style="margin:8px 0;border-color:#E5E7EB">
+ <div class="d-flex justify-content-between" style="font-weight:800;font-size:15px">
+ <span>Total</span>
+ <span style="color:var(--brand)" id="summaryTotal">${{ "%.2f"|format(product.price or 0) }}</span>
+ </div>
+ </div>
+ </div>
+
+ <div class="col-12 d-flex gap-2 pt-1">
+ <button type="submit" class="btn btn-primary flex-fill">
+ Confirm Order
+ </button>
+ <a href="{{ url_for('inventory.store') }}" class="btn btn-outline-secondary">Cancel</a>
+ </div>
+ </div>
+ </form>
+ </div>
+ </div>
+ </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+const unitPrice = {{ product.price or 0 }};
+let discountAmount = 0;
+
+function updateSummary() {
+ const qty = parseInt(document.getElementById('qtyInput').value) || 1;
+ const sub = (unitPrice * qty).toFixed(2);
+ document.getElementById('subtotalDisplay').textContent = '$' + sub;
+ document.getElementById('summarySubtotal').textContent = '$' + sub;
+ recalcTotal(qty);
+}
+
+function recalcTotal(qty) {
+ qty = qty || parseInt(document.getElementById('qtyInput').value) || 1;
+ const sub = unitPrice * qty;
+ const total = Math.max(0, sub - discountAmount).toFixed(2);
+ document.getElementById('summaryTotal').textContent = '$' + total;
+ if(discountAmount > 0) {
+ document.getElementById('discountRow').style.display = 'flex';
+ document.getElementById('summaryDiscount').textContent = '-$' + discountAmount.toFixed(2);
+ }
+}
+
+function applyCoupon() {
+ const code = document.getElementById('couponInput').value.trim().toUpperCase();
+ if(!code) return;
+ const qty = parseInt(document.getElementById('qtyInput').value) || 1;
+ const orderAmount = unitPrice * qty;
+
+ fetch('/coupons/validate', {
+ method: 'POST',
+ headers: {'Content-Type': 'application/json'},
+ body: JSON.stringify({code, order_amount: orderAmount})
+ })
+ .then(r => r.json())
+ .then(d => {
+ const msg = document.getElementById('couponMsg');
+ if(d.valid) {
+ discountAmount = d.discount;
+ document.getElementById('couponCodeHidden').value = code;
+ msg.innerHTML = ' <span style="color:#059669">' + d.message + ' — You save $' + d.discount.toFixed(2) + '</span>';
+ recalcTotal();
+ } else {
+ discountAmount = 0;
+ document.getElementById('couponCodeHidden').value = '';
+ msg.innerHTML = ' <span style="color:#DC2626">' + d.message + '</span>';
+ }
+ });
+}
+</script>
+{% endblock %}

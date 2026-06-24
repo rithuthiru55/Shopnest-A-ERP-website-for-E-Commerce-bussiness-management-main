@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Permission Matrix – ShopNest ERP{% endblock %}
+{% block page_title %}Permissions{% endblock %}
+{% block content %}
+
+<div class="page-header">
+ <div>
+ <div class="page-title">Granular Permission Matrix</div>
+ <div class="page-sub">Control what each role can access and perform across every module</div>
+ </div>
+ <div class="d-flex gap-2 align-items-center">
+ <div class="d-flex gap-2">
+ {% for role, info in [('Admin',('tc-admin','#1A1A2E')),('Manager',('tc-manager','#D97706')),('Employee',('tc-employee','#0891B2')),('User',('tc-user','#6B7280'))] %}
+ <span class="tb-role-chip {{ info[0] }}" style="font-size:11px;padding:5px 11px">{{ role }}</span>
+ {% endfor %}
+ </div>
+ <button class="btn btn-primary btn-sm ms-2" id="saveBtn" onclick="savePermissions()">
+ Save Changes
+ </button>
+ </div>
+</div>
+
+<form id="perm-form">
+<div class="card">
+ <div class="card-header">
+ Module Access Control
+ <span class="chip ms-auto" style="font-size:10px;color:var(--txt-3)">Toggle to grant / revoke</span>
+ </div>
+ <div class="table-responsive">
+ <table class="table perm-table mb-0" id="permTable">
+ <thead>
+ <tr>
+ <th style="width:200px;padding-left:22px">Module</th>
+ <th style="width:110px">Action</th>
+ {% for role in roles %}
+ <th class="text-center" style="width:110px">
+ <span class="tb-role-chip tc-{{ role|lower }}" style="font-size:10.5px">{{ role }}</span>
+ </th>
+ {% endfor %}
+ </tr>
+ </thead>
+ <tbody>
+ {% set prev_module = namespace(value='') %}
+ {% for perm in permissions %}
+ <tr class="{% if loop.index is odd %}perm-odd{% endif %}">
+ <td style="padding-left:22px">
+ {% if perm.module != prev_module.value %}
+ <div class="mod-label">
+ <span class="mod-icon"></span>
+ {{ perm.module|title }}
+ </div>
+ {% set prev_module.value = perm.module %}
+ {% endif %}
+ </td>
+ <td>
+ <span class="action-badge action-{{ perm.action }}">{{ perm.action|title }}</span>
+ </td>
+ {% for role in roles %}
+ {% set key = perm.module + '::' + perm.action + '::' + role %}
+ {% set is_granted = perm_map.get(key, False) %}
+ {% set is_admin = (role == 'Admin') %}
+ <td class="text-center">
+ <label class="toggle-wrap {% if is_admin %}locked{% endif %}">
+ <input type="checkbox"
+ class="perm-toggle"
+ data-module="{{ perm.module }}"
+ data-action="{{ perm.action }}"
+ data-role="{{ role }}"
+ {% if is_granted %}checked{% endif %}
+ {% if is_admin %}disabled{% endif %}>
+ <span class="toggle-track">
+ <span class="toggle-thumb"></span>
+ </span>
+ {% if is_admin %}<span class="lock-ico"></span>{% endif %}
+ </label>
+ </td>
+ {% endfor %}
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+</div>
+</form>
+
+<style>
+.perm-table thead th { background:#FAFBFD; border-bottom:2px solid rgba(0,0,0,.07)!important; }
+.perm-odd td { background:rgba(201,169,110,.015); }
+.perm-table td { padding:10px 18px; vertical-align:middle; border-bottom:1px solid rgba(0,0,0,.04); }
+
+.mod-label {
+ display:flex;align-items:center;gap:8px;font-weight:700;font-size:12.5px;color:var(--txt);
+}
+.mod-icon {
+ width:26px;height:26px;border-radius:7px;background:rgba(201,169,110,.1);
+ display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--brand);flex-shrink:0;
+}
+
+.action-badge {
+ display:inline-block;padding:2.5px 9px;border-radius:5px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+}
+.action-view { background:rgba(201,169,110,.1); color:var(--brand); }
+.action-create { background:rgba(16,185,129,.1);color:#059669; }
+.action-edit { background:rgba(245,158,11,.1); color:#D97706; }
+.action-delete { background:rgba(247,69,93,.1); color:#E11D48; }
+.action-export { background:rgba(56,189,248,.1); color:#0284C7; }
+.action-approve{ background:rgba(0,212,170,.1); color:#059669; }
+.action-manage { background:rgba(124,58,237,.1); color:#7C3AED; }
+
+/* ── Toggle Switch ── */
+.toggle-wrap {
+ display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;position:relative;
+}
+.toggle-wrap.locked { cursor:not-allowed;opacity:.6; }
+.toggle-wrap input[type=checkbox] { position:absolute;opacity:0;width:0;height:0; }
+.toggle-track {
+ width:40px;height:22px;border-radius:11px;background:#E5E7EB;
+ position:relative;transition:background .2s;flex-shrink:0;
+ border:1.5px solid rgba(0,0,0,.08);
+}
+.toggle-thumb {
+ position:absolute;top:2px;left:2px;width:16px;height:16px;
+ border-radius:50%;background:#fff;transition:transform .2s;
+ box-shadow:0 1px 4px rgba(0,0,0,.2);
+}
+.perm-toggle:checked + .toggle-track { background:var(--brand); border-color:transparent; }
+.perm-toggle:checked + .toggle-track .toggle-thumb { transform:translateX(18px); }
+.lock-ico { font-size:10px;color:var(--txt-3); }
+</style>
+
+<script>
+function savePermissions() {
+ const btn = document.getElementById('saveBtn');
+ btn.disabled = true;
+ btn.innerHTML = 'Saving…';
+
+ const perms = [];
+ document.querySelectorAll('.perm-toggle:not(:disabled)').forEach(cb => {
+ perms.push({ module:cb.dataset.module, action:cb.dataset.action, role:cb.dataset.role, granted:cb.checked });
+ });
+
+ fetch('{{ url_for("permissions.update_permissions") }}', {
+ method:'POST',
+ headers:{'Content-Type':'application/json'},
+ body: JSON.stringify({ permissions: perms })
+ }).then(r=>r.json()).then(d=>{
+ btn.disabled = false;
+ btn.innerHTML = 'Save Changes';
+ if (d.success) {
+ btn.innerHTML = 'Saved!';
+ btn.classList.add('btn-success');
+ btn.classList.remove('btn-primary');
+ setTimeout(()=>{ btn.innerHTML='Save Changes'; btn.classList.remove('btn-success'); btn.classList.add('btn-primary'); }, 2500);
+ }
+ }).catch(()=>{ btn.disabled=false; btn.innerHTML='Save Changes'; });
+}
+</script>
+{% endblock %}

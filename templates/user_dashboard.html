@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard – ShopNest{% endblock %}
+{% block page_title %}My Dashboard{% endblock %}
+{% block content %}
+
+<!-- Welcome Banner -->
+<div style="background:#1A1A2E;border-radius:14px;padding:0;margin-bottom:20px;overflow:hidden;position:relative">
+  <div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 20% 50%, rgba(201,169,110,.18) 0%, transparent 60%)"></div>
+  <div style="position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle, rgba(255,255,255,.04) 1px, transparent 1px);background-size:24px 24px"></div>
+  <div style="padding:28px 32px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;position:relative;z-index:1">
+    <div>
+      <div style="display:inline-flex;align-items:center;gap:7px;background:rgba(201,169,110,.15);border:1px solid rgba(201,169,110,.3);border-radius:20px;padding:4px 12px;font-size:10.5px;font-weight:700;color:#C9A96E;letter-spacing:1px;margin-bottom:10px">
+        <span style="width:6px;height:6px;border-radius:50%;background:#C9A96E;animation:blink 1.2s ease-in-out infinite;display:inline-block"></span>
+        SALE IS LIVE NOW
+      </div>
+      <div style="font-size:22px;font-weight:700;color:#fff;letter-spacing:-.3px;font-family:'DM Serif Display',serif">Welcome back, {{ (session.full_name or "User").split()[0] }}</div>
+      <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:5px">Exclusive deals waiting — up to <strong style="color:#C9A96E">70% OFF</strong> today. Ends in <span id="dashCountdown" style="font-weight:700;color:#C9A96E">12:43:08</span></div>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+        <a href="{{ url_for('inventory.store') }}" style="background:#C9A96E;color:#1A1A2E;font-weight:700;border:none;border-radius:7px;padding:8px 20px;text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:7px">Shop Now</a>
+        <a href="{{ url_for('coupons.user_coupons') }}" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.15);border-radius:7px;padding:8px 16px;text-decoration:none;font-size:13px">My Coupons</a>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:1">
+      {% for val, lbl in [(total_orders, "Orders"), (total_orders - pending_orders, "Delivered"), (active_orders, "In Transit")] %}
+      <div style="text-align:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:14px 18px;min-width:72px">
+        <div style="font-size:26px;font-weight:700;color:#fff;font-family:'DM Serif Display',serif">{{ val }}</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px;margin-top:3px">{{ lbl }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<style>@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}</style>
+
+<!-- Category Quick Links -->
+<div class="card mb-3">
+  <div class="card-body p-3">
+    <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">
+      {% for cat in ["Electronics","Clothing","Home & Garden","Sports","Books","Beauty","Toys","Automotive"] %}
+      <a href="{{ url_for('inventory.store') }}" style="display:flex;flex-direction:column;align-items:center;gap:5px;min-width:70px;padding:10px 8px;border-radius:10px;background:var(--surface-2);border:1.5px solid var(--border-2);text-decoration:none;flex-shrink:0;transition:all .13s" onmouseover="this.style.borderColor='var(--accent)';this.style.background='var(--accent-light)'" onmouseout="this.style.borderColor='var(--border-2)';this.style.background='var(--surface-2)'">
+        <div style="width:32px;height:32px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.8" width="14" height="14"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+        </div>
+        <span style="font-size:10px;font-weight:600;color:var(--txt-2);text-align:center;white-space:nowrap">{{ cat }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- KPI Row -->
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="kpi kpi-blue">
+      <div><div class="kpi-lbl">Total Orders</div><div class="kpi-val">{{ total_orders }}</div></div>
+      <a href="{{ url_for('orders.list_orders') }}" class="kpi-foot">View all →</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi kpi-amber">
+      <div><div class="kpi-lbl">Pending</div><div class="kpi-val">{{ pending_orders }}</div></div>
+      <a href="{{ url_for('orders.list_orders') }}" class="kpi-foot">Track orders →</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi kpi-teal">
+      <div><div class="kpi-lbl">In Transit</div><div class="kpi-val">{{ active_orders }}</div></div>
+      <a href="{{ url_for('delivery.my_shipments') }}" class="kpi-foot">Track →</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi kpi-green">
+      <div><div class="kpi-lbl">Total Spent</div><div class="kpi-val" style="font-size:22px">₹{{ "%.0f"|format(total_spent) }}</div></div>
+      <a href="{{ url_for('orders.list_orders') }}" class="kpi-foot">History →</a>
+    </div>
+  </div>
+</div>
+
+<!-- Flash Deals + Recent Orders -->
+<div class="row g-3 mb-3">
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header" style="background:var(--brand);color:#fff;border-radius:11px 11px 0 0;border-bottom:none">
+        Flash Deals
+        <span style="margin-left:auto;font-size:10px;opacity:.6">Limited time</span>
+      </div>
+      <div class="card-body p-3">
+        {% set deals = [
+          ("Up to 50% off", "Electronics", "#1a73e8"),
+          ("Buy 2 Get 1", "Clothing", "#7e57c2"),
+          ("Flat ₹200 off", "Home Decor", "#00796b"),
+          ("Extra 15% off", "Sports & Fitness", "#e67e22")
+        ] %}
+        {% for deal, cat, color in deals %}
+        <a href="{{ url_for('inventory.store') }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:#fff;border:1px solid var(--border-2);margin-bottom:6px;text-decoration:none;transition:all .12s" onmouseover="this.style.borderColor='var(--accent)';this.style.background='var(--accent-light)'" onmouseout="this.style.borderColor='var(--border-2)';this.style.background='#fff'">
+          <div style="width:34px;height:34px;border-radius:8px;background:{{ color }}15;flex-shrink:0"></div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:700;color:var(--txt)">{{ deal }}</div>
+            <div style="font-size:11px;color:var(--txt-3)">{{ cat }}</div>
+          </div>
+          <span style="background:var(--accent-light);color:var(--brand);font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px">LIVE</span>
+        </a>
+        {% endfor %}
+        <a href="{{ url_for('inventory.store') }}" class="btn btn-primary w-100 mt-1 btn-sm">Shop All Deals</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Recent Orders</span>
+        <a href="{{ url_for('orders.list_orders') }}" style="font-size:12px;color:var(--accent);text-decoration:none;font-weight:600">View all →</a>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_orders %}
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Product</th><th>Amount</th><th>Status</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+            {% for o in recent_orders[:6] %}
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:9px">
+                  <div style="width:32px;height:32px;border-radius:8px;background:var(--accent-light);flex-shrink:0"></div>
+                  <div>
+                    <div style="font-weight:600;font-size:12.5px">{{ o.product_name }}</div>
+                    <div style="font-size:11px;color:var(--txt-3)">Qty: {{ o.quantity }}</div>
+                  </div>
+                </div>
+              </td>
+              <td><strong style="color:var(--brand)">₹{{ "%.2f"|format(o.total_amount or 0) }}</strong></td>
+              <td>
+                <span class="badge {% if o.status=="Completed" %}st-completed{% elif o.status=="Pending" %}st-pending{% elif o.status=="Cancelled" %}st-cancelled{% else %}st-shipped{% endif %}">{{ o.status }}</span>
+              </td>
+              <td style="font-size:11.5px;color:var(--txt-3)">{{ o.order_date[:10] if o.order_date else "—" }}</td>
+              <td>
+                <a href="{{ url_for('delivery.my_shipments') }}" class="act act-view" title="Track">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13"/><polygon points="16,8 20,8 23,11 23,16 16,16 16,8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-st">
+          <div class="empty-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+          </div>
+          <div class="empty-title">No orders yet</div>
+          <div class="empty-desc">Browse products and place your first order!</div>
+          <a href="{{ url_for('inventory.store') }}" class="btn btn-primary btn-sm mt-3">Start Shopping</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Trust Badges -->
+<div class="row g-2 mb-2">
+  {% for title, desc in [("Fast Delivery","2–4 business days"), ("Secure Payments","100% safe transactions"), ("Easy Returns","7-day hassle-free returns"), ("24/7 Support","Always here to help")] %}
+  <div class="col-6 col-lg-3">
+    <div style="background:#fff;border:1px solid var(--border-2);border-radius:10px;padding:13px 15px;display:flex;align-items:center;gap:10px">
+      <div style="width:36px;height:36px;border-radius:9px;background:var(--accent-light);flex-shrink:0"></div>
+      <div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--txt)">{{ title }}</div>
+        <div style="font-size:11px;color:var(--txt-3)">{{ desc }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+(function() {
+  let s = 12*3600 + 43*60 + 8;
+  function tick() {
+    s = s > 0 ? s-1 : 86400;
+    const h = String(Math.floor(s/3600)).padStart(2,"0");
+    const m = String(Math.floor((s%3600)/60)).padStart(2,"0");
+    const sc = String(s%60).padStart(2,"0");
+    const t = h+":"+m+":"+sc;
+    ["saleCountdown","dashCountdown"].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) el.textContent = t;
+    });
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+{% endblock %}

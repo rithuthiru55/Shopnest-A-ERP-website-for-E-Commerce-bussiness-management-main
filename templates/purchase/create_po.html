@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Create Purchase Order – ShopNest ERP{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">Create Purchase Order</div><div class="page-sub">Select supplier and add products</div></div>
+ <a href="{{ url_for('purchase.list_pos') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+</div>
+
+<form method="POST" id="poForm">
+ <div class="row g-3">
+ <!-- Header -->
+ <div class="col-lg-8">
+ <div class="card">
+ <div class="card-header">PO Details</div>
+ <div class="card-body">
+ <div class="row g-3">
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Supplier *</label>
+ <select name="supplier_id" class="form-select" required>
+ <option value="">— Select Supplier —</option>
+ {% for s in suppliers %}
+ <option value="{{ s.id }}">{{ s.name }} {% if s.gstin %}({{ s.gstin }}){% endif %}</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div class="col-md-6">
+ <label class="form-label fw-semibold">Expected Delivery Date</label>
+ <input type="date" name="expected_date" class="form-control" min="{{ '' }}">
+ </div>
+ <div class="col-12">
+ <label class="form-label fw-semibold">Notes / Terms</label>
+ <textarea name="notes" class="form-control" rows="2" placeholder="Special instructions, delivery terms…"></textarea>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Line Items -->
+ <div class="card mt-3">
+ <div class="card-header d-flex justify-content-between align-items-center">
+ <span>Order Items</span>
+ <button type="button" class="btn btn-sm btn-primary" onclick="addRow()">Add Item</button>
+ </div>
+ <div class="table-responsive">
+ <table class="table mb-0" id="itemsTable">
+ <thead><tr><th>Product</th><th>Qty</th><th>Unit Price (₹)</th><th>GST %</th><th>Tax (₹)</th><th>Total (₹)</th><th></th></tr></thead>
+ <tbody id="itemsBody">
+ <!-- rows added dynamically -->
+ </tbody>
+ <tfoot>
+ <tr style="background:var(--body-bg)">
+ <td colspan="3"></td>
+ <td class="fw-semibold">Subtotal</td>
+ <td id="totalTax" class="fw-semibold">₹0.00</td>
+ <td id="grandTotal" class="fw-bold" style="font-size:15px;color:var(--brand)">₹0.00</td>
+ <td></td>
+ </tr>
+ </tfoot>
+ </table>
+ </div>
+ </div>
+ </div>
+
+ <!-- Summary -->
+ <div class="col-lg-4">
+ <div class="card sticky-top" style="top:80px">
+ <div class="card-header">Order Summary</div>
+ <div class="card-body">
+ <div class="d-flex justify-content-between mb-2"><span style="color:var(--txt-2)">Subtotal</span><span id="sumSubtotal">₹0.00</span></div>
+ <div class="d-flex justify-content-between mb-2"><span style="color:var(--txt-2)">GST</span><span id="sumTax">₹0.00</span></div>
+ <hr>
+ <div class="d-flex justify-content-between mb-3"><strong>Grand Total</strong><strong id="sumGrand" style="font-size:18px;color:var(--brand)">₹0.00</strong></div>
+ <button type="submit" class="btn btn-primary w-100 py-2">Create Purchase Order</button>
+ <p class="text-muted mt-2 mb-0" style="font-size:11px;text-align:center">PO will be in Draft. Manager/Admin must approve before receiving goods.</p>
+ </div>
+ </div>
+ </div>
+ </div>
+</form>
+
+<!-- Product data for JS -->
+<script>
+const PRODUCTS = {
+ {% for p in products %}
+ {{ p.id }}: { name: "{{ p.product_name|replace('"','') }}", price: {{ p.price or 0 }}, gst: {{ p.gst_rate or 18 }} },
+ {% endfor %}
+};
+let rowCount = 0;
+
+function addRow() {
+ rowCount++;
+ const id = rowCount;
+ const opts = Object.entries(PRODUCTS).map(([pid, p]) =>
+ `<option value="${pid}" data-price="${p.price}" data-gst="${p.gst}">${p.name}</option>`
+ ).join('');
+
+ const row = `<tr id="row${id}">
+ <td>
+ <select name="product_id[]" class="form-select form-select-sm" onchange="onProductChange(this,${id})" required style="min-width:160px">
+ <option value="">Select product</option>${opts}
+ </select>
+ </td>
+ <td><input type="number" name="quantity[]" class="form-control form-control-sm" min="1" value="1" oninput="calcRow(${id})" style="width:70px"></td>
+ <td><input type="number" name="unit_price[]" class="form-control form-control-sm" step="0.01" min="0" value="0" oninput="calcRow(${id})" style="width:100px"></td>
+ <td><input type="number" name="tax_rate[]" class="form-control form-control-sm" min="0" max="28" value="18" oninput="calcRow(${id})" style="width:65px"></td>
+ <td id="tax${id}" style="white-space:nowrap">₹0.00</td>
+ <td id="line${id}" style="white-space:nowrap;font-weight:700;color:var(--brand)">₹0.00</td>
+ <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeRow(${id})" style="padding:2px 7px"></button></td>
+ </tr>`;
+ document.getElementById('itemsBody').insertAdjacentHTML('beforeend', row);
+}
+
+function onProductChange(sel, id) {
+ const opt = sel.options[sel.selectedIndex];
+ const pid = sel.value;
+ if (!pid) return;
+ const p = PRODUCTS[pid];
+ document.querySelector(`#row${id} input[name='unit_price[]']`).value = p.price.toFixed(2);
+ document.querySelector(`#row${id} input[name='tax_rate[]']`).value = p.gst;
+ calcRow(id);
+}
+
+function calcRow(id) {
+ const row = document.getElementById(`row${id}`);
+ const qty = parseFloat(row.querySelector("input[name='quantity[]']").value) || 0;
+ const price = parseFloat(row.querySelector("input[name='unit_price[]']").value) || 0;
+ const tax = parseFloat(row.querySelector("input[name='tax_rate[]']").value) || 0;
+ const taxAmt = qty * price * tax / 100;
+ const total = qty * price + taxAmt;
+ document.getElementById(`tax${id}`).textContent = '₹' + taxAmt.toFixed(2);
+ document.getElementById(`line${id}`).textContent = '₹' + total.toFixed(2);
+ calcTotals();
+}
+
+function calcTotals() {
+ let sub = 0, tax = 0;
+ document.querySelectorAll('#itemsBody tr').forEach(row => {
+ const qty = parseFloat(row.querySelector("input[name='quantity[]']")?.value) || 0;
+ const price = parseFloat(row.querySelector("input[name='unit_price[]']")?.value) || 0;
+ const taxRate = parseFloat(row.querySelector("input[name='tax_rate[]']")?.value) || 0;
+ sub += qty * price;
+ tax += qty * price * taxRate / 100;
+ });
+ const grand = sub + tax;
+ document.getElementById('totalTax').textContent = '₹' + tax.toFixed(2);
+ document.getElementById('grandTotal').textContent = '₹' + grand.toFixed(2);
+ document.getElementById('sumSubtotal').textContent = '₹' + sub.toFixed(2);
+ document.getElementById('sumTax').textContent = '₹' + tax.toFixed(2);
+ document.getElementById('sumGrand').textContent = '₹' + grand.toFixed(2);
+}
+
+function removeRow(id) {
+ document.getElementById(`row${id}`).remove();
+ calcTotals();
+}
+
+// Start with one row
+addRow();
+</script>
+{% endblock %}

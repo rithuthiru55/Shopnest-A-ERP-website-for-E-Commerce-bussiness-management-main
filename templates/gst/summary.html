@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}GST Summary – ShopNest ERP{% endblock %}
+{% block content %}
+<div class="page-header">
+ <div><div class="page-title">GST Tax Summary</div><div class="page-sub">CGST / SGST / IGST breakdown for all paid orders</div></div>
+ <div class="d-flex gap-2">
+ <button onclick="window.print()" class="btn btn-sm btn-outline-secondary">Print</button>
+ <a href="{{ url_for('gst.gst_settings') }}" class="btn btn-sm btn-outline-secondary">Settings</a>
+ </div>
+</div>
+
+<!-- Totals Summary -->
+<div class="row g-3 mb-3">
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-blue">
+ <div><div class="kpi-label">Total Taxable</div><div class="kpi-value">₹{{ "%.0f"|format(totals.taxable) }}</div></div>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-green">
+ <div><div class="kpi-label">Total CGST</div><div class="kpi-value">₹{{ "%.0f"|format(totals.cgst) }}</div></div>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-purple">
+ <div><div class="kpi-label">Total SGST</div><div class="kpi-value">₹{{ "%.0f"|format(totals.sgst) }}</div></div>
+ </div>
+ </div>
+ <div class="col-6 col-xl-3">
+ <div class="kpi kpi-amber">
+ <div><div class="kpi-label">Total IGST</div><div class="kpi-value">₹{{ "%.0f"|format(totals.igst) }}</div></div>
+ <div class="kpi-foot">Total Tax: ₹{{ "%.0f"|format(totals.total_tax) }}</div>
+ </div>
+ </div>
+</div>
+
+<!-- Detailed Table -->
+<div class="card">
+ <div class="card-header d-flex justify-content-between align-items-center">
+ <span>Transaction-wise GST</span>
+ <div style="font-size:12px;color:var(--txt-3)">Company: {{ company.state_name if company else 'Tamil Nadu' }} ({{ company.state_code if company else '33' }})</div>
+ </div>
+ <div class="table-responsive">
+ <table class="table table-hover mb-0" style="font-size:12px">
+ <thead>
+ <tr style="font-size:11px">
+ <th>Order#</th><th>Product</th><th>HSN</th><th>GST%</th><th>Taxable</th>
+ <th>Type</th><th>CGST</th><th>SGST</th><th>IGST</th><th>Total Tax</th>
+ </tr>
+ </thead>
+ <tbody>
+ {% for r in rows %}
+ <tr>
+ <td><a href="{{ url_for('gst.tax_invoice', order_id=r.id) }}" style="color:var(--brand);font-weight:700">#{{ r.id }}</a></td>
+ <td>{{ r.product_name }}</td>
+ <td><code style="font-size:10px">{{ r.hsn_code or '—' }}</code></td>
+ <td>{{ r.gst_rate }}%</td>
+ <td>₹{{ "%.2f"|format(r.taxable) }}</td>
+ <td>
+ {% if r.gst_calc.is_interstate %}
+ <span class="badge bg-warning text-dark" style="font-size:10px">IGST</span>
+ {% else %}
+ <span class="badge bg-success" style="font-size:10px">CGST+SGST</span>
+ {% endif %}
+ </td>
+ <td>{% if r.gst_calc.cgst > 0 %}₹{{ "%.2f"|format(r.gst_calc.cgst) }}{% else %}—{% endif %}</td>
+ <td>{% if r.gst_calc.sgst > 0 %}₹{{ "%.2f"|format(r.gst_calc.sgst) }}{% else %}—{% endif %}</td>
+ <td>{% if r.gst_calc.igst > 0 %}₹{{ "%.2f"|format(r.gst_calc.igst) }}{% else %}—{% endif %}</td>
+ <td style="font-weight:700">₹{{ "%.2f"|format(r.gst_calc.total_tax) }}</td>
+ </tr>
+ {% else %}
+ <tr><td colspan="10" class="text-center text-muted py-4">No paid orders found.</td></tr>
+ {% endfor %}
+ </tbody>
+ {% if rows %}
+ <tfoot style="background:var(--body-bg);font-weight:700">
+ <tr>
+ <td colspan="4" class="text-end">Totals:</td>
+ <td>₹{{ "%.2f"|format(totals.taxable) }}</td>
+ <td></td>
+ <td>₹{{ "%.2f"|format(totals.cgst) }}</td>
+ <td>₹{{ "%.2f"|format(totals.sgst) }}</td>
+ <td>₹{{ "%.2f"|format(totals.igst) }}</td>
+ <td style="color:var(--brand)">₹{{ "%.2f"|format(totals.total_tax) }}</td>
+ </tr>
+ </tfoot>
+ {% endif %}
+ </table>
+ </div>
+</div>
+{% endblock %}
